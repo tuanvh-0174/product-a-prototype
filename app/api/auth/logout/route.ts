@@ -1,8 +1,6 @@
-import { cookies } from "next/headers";
 import { internalError, ok } from "@/lib/api/json-response";
+import { clearSupabaseCookies } from "@/lib/supabase/clear-supabase-cookies";
 import { createSupabaseServerClient } from "@/lib/supabase/server-client";
-
-const SUPABASE_COOKIE_PREFIX = "sb-";
 
 /**
  * A2 · POST /api/auth/logout — requires a session (proxy.ts returns 401 otherwise).
@@ -23,12 +21,5 @@ export async function POST() {
   } catch (err) {
     await clearSupabaseCookies().catch(() => undefined);
     return internalError("auth/logout", err);
-  }
-}
-
-async function clearSupabaseCookies() {
-  const cookieStore = await cookies();
-  for (const { name } of cookieStore.getAll()) {
-    if (name.startsWith(SUPABASE_COOKIE_PREFIX)) cookieStore.delete(name);
   }
 }
