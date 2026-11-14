@@ -1,10 +1,15 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
-import { AppNav } from "@/components/app-nav";
+import type { CSSProperties, ReactNode } from "react";
+import { AppSidebar } from "@/components/app-shell/app-sidebar";
+import { AppTopbar } from "@/components/app-shell/app-topbar";
+import { isSidebarOpen, SIDEBAR_COOKIE_NAME } from "@/components/app-shell/sidebar-state";
 import { LogoutButton } from "@/components/logout-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { loadMeStateSafe } from "@/lib/auth/load-me";
 import { getT } from "@/lib/i18n/server";
 
@@ -13,7 +18,8 @@ import { getT } from "@/lib/i18n/server";
  *   - no session (proxy.ts normally redirects first) → /login
  *   - no 付与 role left (FR-303, e.g. suspended mid-session) → message + sign-out, no page content.
  *     It cannot redirect to /login itself: proxy.ts sends signed-in users back to /.
- *   - otherwise the header (name, roles, Mock badge, logout) and the page.
+ *   - otherwise the shell (sidebar from the role menu, top bar with the user menu) around the page.
+ * Error and no-role states render without the shell: there is no menu to show.
  */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const state = await loadMeStateSafe();
@@ -38,11 +44,27 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     );
   }
 
+  // The cookie is an untrusted UI hint: only the exact value "false" collapses the sidebar.
+  const defaultOpen = isSidebarOpen((await cookies()).get(SIDEBAR_COOKIE_NAME)?.value);
+
   return (
-    <div className="flex flex-1 flex-col">
-      <AppNav me={state.me} />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-4 md:p-6">{children}</main>
-    </div>
+    <TooltipProvider>
+      <a
+        href="#content"
+        className="sr-only rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+      >
+        {t("shell.skipToContent")}
+      </a>
+      <SidebarProvider defaultOpen={defaultOpen} style={{ "--sidebar-width": "15rem" } as CSSProperties}>
+        <AppSidebar menu={state.me.menu} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AppTopbar me={state.me} />
+          <main id="content" tabIndex={-1} className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 p-4 outline-none md:p-6 lg:p-8">
+            {children}
+          </main>
+        </div>
+      </SidebarProvider>
+    </TooltipProvider>
   );
 }
 

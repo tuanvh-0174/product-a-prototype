@@ -12,10 +12,11 @@ import { cn } from "@/lib/utils";
 const LOCALE_ITEMS = LOCALES.map((code) => ({ value: code, label: LOCALE_NAMES[code] }));
 
 /**
- * Language dropdown (header and /login). It writes the locale cookie in the browser,
+ * Language dropdown (header and /login). `compact` shows the language code instead of its name
+ * below `sm` (the name is still the accessible value). It writes the locale cookie in the browser,
  * then refreshes so server components render again in the new language.
  */
-export function LocaleSwitcher({ className }: { className?: string }) {
+export function LocaleSwitcher({ className, compact = false }: { className?: string; compact?: boolean }) {
   const router = useRouter();
   const locale = useLocale();
   const t = useT();
@@ -30,7 +31,12 @@ export function LocaleSwitcher({ className }: { className?: string }) {
     <Select value={locale} onValueChange={select} items={LOCALE_ITEMS}>
       <SelectTrigger size="sm" aria-label={t("common.language")} className={cn("gap-1.5", className)}>
         <GlobeIcon className="text-muted-foreground" aria-hidden />
-        <SelectValue />
+        {compact && (
+          <span aria-hidden className="text-xs font-medium uppercase sm:hidden">
+            {locale}
+          </span>
+        )}
+        <SelectValue className={compact ? "sr-only sm:not-sr-only" : undefined} />
       </SelectTrigger>
       <SelectContent align="end" alignItemWithTrigger={false}>
         {LOCALE_ITEMS.map((item) => (

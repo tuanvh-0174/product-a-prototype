@@ -31,6 +31,7 @@ export default async function HomePage() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  prefetch={false}
                   className="flex h-full flex-col gap-1 rounded-xl p-4 ring-1 ring-foreground/10 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="font-medium">{item.label}</span>

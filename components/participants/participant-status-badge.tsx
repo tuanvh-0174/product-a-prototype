@@ -1,15 +1,15 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
+import { Badge, type badgeVariants } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n/i18n-provider";
 import type { Translate } from "@/lib/i18n/translate";
 import type { ParticipantBasis, ParticipantStatus } from "@/lib/participants/participant-rules";
-import { cn } from "@/lib/utils";
+import type { VariantProps } from "class-variance-authority";
 
-const STATUS_STYLES: Record<ParticipantStatus, string> = {
-  有効: "border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
-  一時停止: "border-amber-600/30 bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  失効: "border-red-600/30 bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200",
+const STATUS_VARIANTS: Record<ParticipantStatus, NonNullable<VariantProps<typeof badgeVariants>["variant"]>> = {
+  有効: "success",
+  一時停止: "warning",
+  失効: "destructive",
 };
 
 /**
@@ -20,7 +20,7 @@ export function ParticipantStatusBadge({ status }: { status: ParticipantStatus |
   const t = useT();
   if (!status) return <span className="text-muted-foreground">—</span>;
   return (
-    <Badge variant="outline" className={cn(STATUS_STYLES[status])}>
+    <Badge variant={STATUS_VARIANTS[status]}>
       {t(`enums.participantStatus.${status}`)}
     </Badge>
   );
