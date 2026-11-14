@@ -80,7 +80,7 @@ export async function PATCH(request: Request, context: RouteContext<"/api/partic
         basis_no: input.basis_no,
         valid_from: input.valid_from,
         valid_to: input.valid_to,
-        contact: input.contact,
+        ...(input.contact !== undefined ? { contact: input.contact } : {}),
         last_reason: input.reason,
         ...(expiresNow ? { status: "失効" } : {}),
       })

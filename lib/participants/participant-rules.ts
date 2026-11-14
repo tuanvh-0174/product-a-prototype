@@ -77,6 +77,3 @@ export const ACTION_LABELS: Record<StatusAction, string> = {
   reinstate: "Cấp lại",
 };
 
-export function isParticipantStatus(value: unknown): value is ParticipantStatus {
-  return typeof value === "string" && (PARTICIPANT_STATUSES as readonly string[]).includes(value);
-}

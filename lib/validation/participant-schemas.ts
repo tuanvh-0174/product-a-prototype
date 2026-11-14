@@ -43,7 +43,15 @@ const name = z
 const basisNo = optionalText(BASIS_NO_MAX, `Số căn cứ tối đa ${BASIS_NO_MAX} ký tự`);
 const validFrom = z.iso.date({ error: "Nhập ngày bắt đầu hiệu lực" });
 const validTo = optionalDate("Ngày hết hiệu lực không hợp lệ");
-const contact = optionalText(CONTACT_MAX, `Liên hệ tối đa ${CONTACT_MAX} ký tự`);
+const contactMessage = `Liên hệ tối đa ${CONTACT_MAX} ký tự`;
+const contact = optionalText(CONTACT_MAX, contactMessage);
+/** PATCH: key omitted → undefined (stored value kept); "" / null → null (cleared). */
+const contactPatch = z
+  .string({ error: contactMessage })
+  .trim()
+  .max(CONTACT_MAX, contactMessage)
+  .nullish()
+  .transform((value) => (value === undefined ? undefined : value || null));
 const reason = z
   .string({ error: "Nhập lý do" })
   .trim()
@@ -75,11 +83,10 @@ export const createParticipantSchema = z
       ctx.addIssue({ code: "custom", path: [issue.field], message: issue.message });
     }
   });
-export type CreateParticipantInput = z.infer<typeof createParticipantSchema>;
 
 /**
  * A4 · PATCH /api/participants/{id}: the full set of editable fields (code and type are
- * fixed, FR-001). Type-dependent checks (BR-002) need the stored type, so the route runs
+ * fixed, FR-001); `contact` may be left out to keep the stored value. Type-dependent checks (BR-002) need the stored type, so the route runs
  * participantFieldIssues after loading the row; only the date order is checked here.
  */
 export const updateParticipantSchema = z
@@ -88,7 +95,7 @@ export const updateParticipantSchema = z
     basis_no: basisNo,
     valid_from: validFrom,
     valid_to: validTo,
-    contact,
+    contact: contactPatch,
     reason,
     expected_updated_at: expectedUpdatedAt,
   })
@@ -96,7 +103,6 @@ export const updateParticipantSchema = z
     path: ["valid_to"],
     message: VALID_RANGE_MESSAGE,
   });
-export type UpdateParticipantInput = z.infer<typeof updateParticipantSchema>;
 
 /** A5 · POST /api/participants/{id}/status. `valid_to` is used (and required) only by reinstate. */
 export const participantStatusSchema = z.object({
@@ -105,7 +111,6 @@ export const participantStatusSchema = z.object({
   valid_to: validTo,
   expected_updated_at: expectedUpdatedAt,
 });
-export type ParticipantStatusInput = z.infer<typeof participantStatusSchema>;
 
 /** A1 · GET /api/participants?type=&status=&q= (status filters the effective status). */
 export const participantListQuerySchema = z.object({
@@ -128,5 +133,5 @@ export const expiringQuerySchema = z.object({
     .transform((value) => value === "true"),
 });
 
-/** Path `{id}` of the participant routes: a malformed id can only be "not found". */
-export const participantIdSchema = z.uuid();
+/** Path `{id}` of the participant routes: a malformed id can only be "not found". Lower-cased for stable lookups. */
+export const participantIdSchema = z.uuid().transform((value) => value.toLowerCase());

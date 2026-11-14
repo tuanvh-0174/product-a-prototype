@@ -13,7 +13,7 @@ const SEARCH_MAX = 100;
 export const ROLE_STATUSES = ["付与", "停止"] as const;
 export type RoleStatus = (typeof ROLE_STATUSES)[number];
 
-export const UNKNOWN_ROLE_MESSAGE = "Vai trò này không dùng trong hệ thống";
+const UNKNOWN_ROLE_MESSAGE = "Vai trò này không dùng trong hệ thống";
 
 const displayName = z
   .string({ error: "Hãy nhập tên hiển thị" })
@@ -39,19 +39,16 @@ export type CreateAccountInput = z.infer<typeof createAccountSchema>;
 
 /** A9 · PATCH /api/accounts/{id}: only the display name is editable (email is not). */
 export const updateAccountSchema = z.object({ displayName });
-export type UpdateAccountInput = z.infer<typeof updateAccountSchema>;
 
 /** A6 · POST /api/accounts/{id}/roles. ROLE-006 / ROLE-010 / anything else → 422 (FR-002). */
 export const grantRoleSchema = z.object({
   roleCode: z.enum(ROLE_CODES, { error: UNKNOWN_ROLE_MESSAGE }),
 });
-export type GrantRoleInput = z.infer<typeof grantRoleSchema>;
 
 /** A7 · PATCH /api/accounts/{id}/roles/{roleCode}: 停止 = suspend, 付与 = reactivate (SM-001). */
 export const roleStatusSchema = z.object({
   status: z.enum(ROLE_STATUSES, { error: "Trạng thái vai trò không hợp lệ" }),
 });
-export type RoleStatusInput = z.infer<typeof roleStatusSchema>;
 
 /** A4 · GET /api/accounts?q=&role= (readQueryParams drops empty parameters). */
 export const accountListQuerySchema = z.object({
@@ -59,5 +56,8 @@ export const accountListQuerySchema = z.object({
   role: z.enum(ROLE_CODES, { error: UNKNOWN_ROLE_MESSAGE }).optional(),
 });
 
-/** Path `{id}` of the account routes: a malformed id can only be "not found". */
-export const accountIdSchema = z.uuid();
+/**
+ * Path `{id}` of the account routes: a malformed id can only be "not found". Lower-cased so it
+ * compares equal to the session user id (BR-004 self check) however the caller wrote it.
+ */
+export const accountIdSchema = z.uuid().transform((value) => value.toLowerCase());

@@ -83,11 +83,29 @@ export async function POST(request: Request) {
       return dbErrorResponse("participants/create", error);
     }
 
-    // The writer is ROLE-005, who may see contact (DEC-001).
+    // The writer is ROLE-005, who may see contact (DEC-001). The row exists from here on, so a
+    // failed reload must not read as a failed create (a retry would only hit 409 CODE_TAKEN):
+    // log it and answer 201 with the id and the inserted values.
     const created = await loadParticipantDetail(supabase, data.id, true);
-    if (!created.ok) return dbErrorResponse("participants/create reload", created.error);
-    if (!created.participant) return internalError("participants/create reload", "row missing after insert");
-    return ok(created.participant, 201);
+    if (created.ok && created.participant) return ok(created.participant, 201);
+    console.error(
+      "[participants/create reload]",
+      created.ok ? "row missing after insert" : created.error,
+    );
+    return ok(
+      {
+        id: data.id,
+        code: input.code,
+        name: input.name,
+        type: input.type,
+        basis: BASIS_BY_TYPE[input.type],
+        basis_no: input.basis_no,
+        valid_from: input.valid_from,
+        valid_to: input.valid_to,
+        status: "有効",
+      },
+      201,
+    );
   } catch (err) {
     return internalError("participants/create", err);
   }

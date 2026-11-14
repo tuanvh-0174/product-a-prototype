@@ -22,7 +22,7 @@ export async function POST(request: Request, context: RouteContext<"/api/account
   if (!body.ok) return body.response;
 
   const { session } = guard;
-  if (id.data === session.user.id) return fail(422, "SELF_ROLE_CHANGE", SELF_ROLE_CHANGE_MESSAGE);
+  if (id.data === session.user.id.toLowerCase()) return fail(422, "SELF_ROLE_CHANGE", SELF_ROLE_CHANGE_MESSAGE);
 
   try {
     const { data: account, error: accountError } = await session.supabase

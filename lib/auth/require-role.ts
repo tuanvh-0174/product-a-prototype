@@ -7,7 +7,7 @@ import { APP_ERROR_CODES } from "@/lib/api/map-db-error";
 import { getSessionRoles, type SessionSupabase } from "./get-session-roles";
 import { hasAnyRole, type RoleCode } from "./role-menu";
 
-export const NO_ACTIVE_ROLE_CODE = "NO_ACTIVE_ROLE";
+const NO_ACTIVE_ROLE_CODE = "NO_ACTIVE_ROLE";
 export const NO_ACTIVE_ROLE_MESSAGE = "Tài khoản chưa có vai trò hiệu lực";
 
 export type AuthorizedSession = {
