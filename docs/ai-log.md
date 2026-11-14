@@ -9,6 +9,7 @@
 - `tkm:takumi` chạy từng phase có điểm dừng; `tkm:search-docs` tra Next.js `proxy.ts` và `@supabase/ssr` trước khi code Phase 1.
 - Agent `tester` (gọi API bằng curl), agent `reviewer` (review code), `npm run build`.
 - P2: agent `tester` probe trực tiếp trên DB đang chạy (`supabase/checks/phase-02-checks.sql`, C1–C10, chạy trong một transaction rồi ROLLBACK), `supabase db query --remote`.
+- P3b: agent `planner` so sánh next-intl với bộ từ điển tự viết (chọn tự viết); tester bấm thử trên trình duyệt bằng thư viện Playwright (Chromium headless), chụp màn hình từng ngôn ngữ.
 - P3: script Python gọi API theo từng vai trò (103 trường hợp: 401/403/2xx, 409, 422, tạm dừng vai trò); gọi thẳng PostgREST bằng JWT của từng tài khoản demo để thử đọc cột nhạy cảm; agent `debugger` sửa lỗi tester bắt được; agent `reviewer` review rồi xem lại riêng commit sửa.
 
 ## Chỗ AI sinh sai
@@ -29,6 +30,9 @@
 | 14 | P3 | PATCH người tham gia thiếu trường `contact` thì ghi đè thành null; tạo thành công nhưng đọc lại lỗi thì trả 500; còn export không dùng | Reviewer | Thiếu trường thì giữ nguyên; trả 201 kèm id; xoá export thừa | 8141151 |
 | 15 | P3 | `try/catch` trong Server Component nuốt mất tín hiệu render động của Next, build lỗi | `npm run build` | Gọi `unstable_rethrow` trong `catch` | f3fefcc |
 | 16 | P1–P3 | Prompt giao việc mặc định thêm dòng `Co-Authored-By: Claude` vào commit, trong khi người dùng muốn commit chỉ đứng tên mình | Người dùng xem lịch sử commit | Xoá dòng đó khỏi mọi commit (`git filter-branch --msg-filter`), force push; từ đó không thêm nữa | (viết lại lịch sử) |
+| 19 | P3b | Câu lỗi của form được dịch ngay lúc bấm gửi rồi lưu vào state: đổi ngôn ngữ thì câu lỗi cũ vẫn giữ ngôn ngữ trước (trang tiếng Việt nhưng lỗi tiếng Nhật). Lỗi ở 3 form chính và 5 chỗ khác | Tester bấm thử bằng Playwright: chọn ja, nhập sai mật khẩu, đổi sang vi | Lưu khoá dịch (`ErrorRef`), dịch lúc hiển thị (`useErrorText`) | 19ddbd9 |
+| 20 | P3b | Kỳ vọng sai trong bài kiểm tra: đòi đổi ngôn ngữ được khi hộp thoại đang mở, trong khi hộp thoại modal phải khoá phần nền phía sau | Orchestrator đọc lại 2 trường hợp trượt (SD2, AD3) | Đổi thành kiểm tra nút ở header bị khoá khi hộp thoại mở; lần chạy lại 59/59 | (script kiểm thử) |
+| 21 | P3b | Phase file ghi lỗi trùng mã hiện dạng toast, nhưng code hiện ngay dưới ô nhập | Tester đối chiếu spec với code | Người dùng chọn giữ hiện dưới ô nhập; sửa câu chữ trong phase file | — |
 
 Ghi chú P2: người dùng tự đăng nhập bằng trình duyệt cả 8 tài khoản demo (role001–005, 007–009, đều vào được), và thử tài khoản không có vai trò 付与 để xem phản hồi 403 `NO_ACTIVE_ROLE` (BR-001).
 
@@ -38,5 +42,8 @@ Ghi chú P2: người dùng tự đăng nhập bằng trình duyệt cả 8 tài
 | 5 | P1 | Next 16 đổi `middleware.ts` thành `proxy.ts`; `getSession()` không an toàn ở server; `@supabase/auth-helpers-nextjs` đã cũ | Dùng `proxy.ts`, dùng `getUser()`, không cài auth-helpers | Đối chiếu tài liệu nextjs.org và kết quả `npm run build` |
 | 17 | P3 | Plan cảnh báo: chỉ ẩn menu ở UI mà API không kiểm tra vai trò; lộ service role key | Mọi route gọi `requireRole` trước khi đọc body/DB; admin client chỉ dùng ở `app/api/accounts/route.ts`, có `server-only` | Rà tĩnh 15 handler; grep `admin-client`, `NEXT_PUBLIC_.*SERVICE`; gọi API sai vai trò → 403 |
 | 18 | P3 | (Không có trong plan) Thu hồi cột `contact` sẽ làm hỏng view truyền cả dòng vào hàm | Implementer migration 0012 tự phát hiện, thêm phiên bản hàm nhận từng cột; quy tắc B13 vẫn ở một chỗ | Đối chiếu view với quy tắc B13: 19 dòng, 0 lệch |
+| 22 | P3b | Plan cảnh báo: dịch luôn giá trị DB rồi dùng bản dịch để so sánh; đọc cookie không kiểm tra; nạp cả 3 từ điển vào trình duyệt | DB giữ nguyên giá trị, chỉ đổi nhãn hiển thị; cookie lọc theo danh sách `en/vi/ja`; trình duyệt chỉ nhận từ điển đang chọn | curl với cookie `xx`, `ja<script>` → tiếng Anh; kiểm tra bundle; thiếu/thừa khoá thì build lỗi |
 
-Ghi chú P3: chưa ai bấm thử giao diện trên trình duyệt (menu, giao diện chỉ đọc của ROLE-009) — người dùng tự kiểm tra ở điểm dừng. Dữ liệu thử `P3TEST*` (4 tài khoản vai trò 停止, 4 hồ sơ 失効) để lại trên DB vì ứng dụng không có chức năng xoá.
+Ghi chú P3: người dùng tự đăng nhập bấm thử ROLE-003, 005, 007, 009 trên trình duyệt ở điểm dừng. Dữ liệu thử `P3TEST*` (4 tài khoản vai trò 停止, 4 hồ sơ 失効) để lại trên DB vì ứng dụng không có chức năng xoá.
+
+Ghi chú P3b: bản dịch en/ja (và nhãn tiếng Việt cho giá trị DB) do AI soạn, 20 file từ điển còn dòng `// REVIEW` chờ người bản ngữ duyệt. Hook bảo vệ bí mật chặn tester đọc `.env.local`; người dùng cho phép đọc một lần để chạy kiểm tra sau đăng nhập.
