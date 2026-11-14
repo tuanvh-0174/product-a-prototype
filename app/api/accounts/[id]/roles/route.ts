@@ -1,10 +1,12 @@
-import { ACCOUNT_NOT_FOUND_MESSAGE, SELF_ROLE_CHANGE_MESSAGE } from "@/lib/accounts/account-record";
 import { fail, internalError, ok } from "@/lib/api/json-response";
 import { dbErrorResponse, mapDbError } from "@/lib/api/map-db-error";
 import { readJsonBody } from "@/lib/api/read-json-body";
 import { requireRole } from "@/lib/auth/require-role";
-import { ACCESS, ROLE_LABELS } from "@/lib/auth/role-menu";
+import { ACCESS } from "@/lib/auth/role-menu";
+import { getT } from "@/lib/i18n/server";
 import { accountIdSchema, grantRoleSchema } from "@/lib/validation/account-schemas";
+
+const ACCOUNT_NOT_FOUND = { key: "apiDetails.accountNotFound" } as const;
 
 /**
  * F001 A6 · POST /api/accounts/{id}/roles — ROLE-007 only (BR-002). Body { roleCode }.
@@ -17,12 +19,12 @@ export async function POST(request: Request, context: RouteContext<"/api/account
   const guard = await requireRole(ACCESS.accountsWrite);
   if (!guard.ok) return guard.response;
   const id = accountIdSchema.safeParse((await context.params).id);
-  if (!id.success) return fail(404, "NOT_FOUND", ACCOUNT_NOT_FOUND_MESSAGE);
+  if (!id.success) return fail(404, "NOT_FOUND", ACCOUNT_NOT_FOUND);
   const body = await readJsonBody(request, grantRoleSchema);
   if (!body.ok) return body.response;
 
   const { session } = guard;
-  if (id.data === session.user.id.toLowerCase()) return fail(422, "SELF_ROLE_CHANGE", SELF_ROLE_CHANGE_MESSAGE);
+  if (id.data === session.user.id.toLowerCase()) return fail(422, "SELF_ROLE_CHANGE");
 
   try {
     const { data: account, error: accountError } = await session.supabase
@@ -31,7 +33,7 @@ export async function POST(request: Request, context: RouteContext<"/api/account
       .eq("id", id.data)
       .maybeSingle();
     if (accountError) return dbErrorResponse("accounts/roles/grant lookup", accountError);
-    if (!account) return fail(404, "NOT_FOUND", ACCOUNT_NOT_FOUND_MESSAGE);
+    if (!account) return fail(404, "NOT_FOUND", ACCOUNT_NOT_FOUND);
 
     const { roleCode } = body.data;
     const { data, error } = await session.supabase
@@ -41,11 +43,12 @@ export async function POST(request: Request, context: RouteContext<"/api/account
       .single();
     if (error) {
       if (mapDbError(error)?.code === "CONFLICT") {
-        return fail(409, "ROLE_ALREADY_GRANTED", "Tài khoản này đã có vai trò đó");
+        return fail(409, "ROLE_ALREADY_GRANTED");
       }
       return dbErrorResponse("accounts/roles/grant", error);
     }
-    return ok({ userId: data.user_id, code: roleCode, label: ROLE_LABELS[roleCode], status: data.status }, 201);
+    const t = await getT();
+    return ok({ userId: data.user_id, code: roleCode, label: t(`roles.${roleCode}`), status: data.status }, 201);
   } catch (err) {
     return internalError("accounts/roles/grant", err);
   }

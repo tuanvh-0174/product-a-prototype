@@ -5,7 +5,6 @@ import { requireRole } from "@/lib/auth/require-role";
 import { ACCESS } from "@/lib/auth/role-menu";
 import {
   EXPIRING_COLUMNS,
-  NO_OPEN_BUSINESS_DAY_MESSAGE,
   PARTICIPANT_VIEW,
   type ExpiringItem,
   type ExpiringResult,
@@ -23,7 +22,7 @@ import { expiringQuerySchema } from "@/lib/validation/participant-schemas";
 export async function GET(request: Request) {
   const guard = await requireRole(ACCESS.participantsExpiring);
   if (!guard.ok) return guard.response;
-  const query = readQueryParams(request, expiringQuerySchema);
+  const query = await readQueryParams(request, expiringQuerySchema);
   if (!query.ok) return query.response;
   const { days, includeExpired } = query.data;
 
@@ -32,7 +31,7 @@ export async function GET(request: Request) {
     const { data: referenceDate, error: dateError } = await supabase.rpc("current_business_date");
     if (dateError) return dbErrorResponse("participants/expiring date", dateError);
     if (typeof referenceDate !== "string") {
-      return fail(409, "NO_OPEN_BUSINESS_DAY", NO_OPEN_BUSINESS_DAY_MESSAGE);
+      return fail(409, "NO_OPEN_BUSINESS_DAY");
     }
 
     const upcomingQuery = supabase

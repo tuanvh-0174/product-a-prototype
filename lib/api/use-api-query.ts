@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { callApi, type ApiResult } from "./call-api";
+import { useApiErrorText } from "./use-api-error-text";
 
 type Loaded<T> = { key: string; result: ApiResult<T>; lastData: T | null };
 
@@ -28,6 +29,7 @@ export type ApiQuery<T> = {
  * synchronously inside the effect.
  */
 export function useApiQuery<T>(url: string): ApiQuery<T> {
+  const errorText = useApiErrorText();
   const [reloadCount, setReloadCount] = useState(0);
   const [loaded, setLoaded] = useState<Loaded<T> | null>(null);
   const key = `${reloadCount}:${url}`;
@@ -50,7 +52,7 @@ export function useApiQuery<T>(url: string): ApiQuery<T> {
   return {
     loading: current === null,
     data: loaded?.lastData ?? null,
-    error: current && !current.ok ? current.message : null,
+    error: current && !current.ok ? errorText(current) : null,
     errorStatus: current && !current.ok ? current.status : null,
     reload,
   };

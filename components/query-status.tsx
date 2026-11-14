@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/i18n-provider";
 
 type QueryStatusProps = {
   loading: boolean;
@@ -7,7 +10,7 @@ type QueryStatusProps = {
   isEmpty: boolean;
   emptyText: string;
   onRetry?: () => void;
-  /** Shown next to the empty text (e.g. "Xoá bộ lọc"). */
+  /** Shown next to the empty text (e.g. "Clear filters"). */
   emptyAction?: ReactNode;
 };
 
@@ -16,10 +19,11 @@ type QueryStatusProps = {
  * Renders nothing once there is data to show. Errors never show partial data.
  */
 export function QueryStatus({ loading, error, isEmpty, emptyText, onRetry, emptyAction }: QueryStatusProps) {
+  const t = useT();
   if (loading) {
     return (
       <div aria-busy="true" aria-live="polite" className="flex flex-col gap-2 py-2">
-        <span className="sr-only">Đang tải…</span>
+        <span className="sr-only">{t("common.loading")}</span>
         {[0, 1, 2].map((row) => (
           <div key={row} className="h-8 animate-pulse rounded-md bg-muted" />
         ))}
@@ -32,7 +36,7 @@ export function QueryStatus({ loading, error, isEmpty, emptyText, onRetry, empty
         <span>{error}</span>
         {onRetry && (
           <Button variant="outline" size="sm" onClick={onRetry}>
-            Thử lại
+            {t("common.retry")}
           </Button>
         )}
       </div>

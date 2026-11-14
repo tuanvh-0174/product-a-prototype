@@ -13,16 +13,17 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { AccountSummary } from "@/lib/accounts/account-record";
 import { useApiQuery } from "@/lib/api/use-api-query";
-import { ROLE_CODES, ROLE_LABELS } from "@/lib/auth/role-menu";
+import { ROLE_CODES } from "@/lib/auth/role-menu";
+import { useT } from "@/lib/i18n/i18n-provider";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 
-const ROLE_OPTIONS = ROLE_CODES.map((code) => ({ value: code, label: `${code} ${ROLE_LABELS[code]}` }));
-
 /**
- * SCR-AccountList body: search by name / email (E01), role filter (E02), "Tạo tài khoản"
+ * SCR-AccountList body: search by name / email (E01), role filter (E02), the create button
  * for ROLE-007 only (E03, FR-405), and the account table (E04/E05). Data: GET /api/accounts.
  */
 export function AccountList({ canCreate }: { canCreate: boolean }) {
+  const t = useT();
+  const roleOptions = ROLE_CODES.map((code) => ({ value: code, label: `${code} ${t(`roles.${code}`)}` }));
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
@@ -45,7 +46,7 @@ export function AccountList({ canCreate }: { canCreate: boolean }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-56 flex-1 flex-col gap-1.5">
-          <Label htmlFor="account-search">Tìm tên hoặc email</Label>
+          <Label htmlFor="account-search">{t("accounts.searchLabel")}</Label>
           <Input
             id="account-search"
             type="search"
@@ -55,12 +56,12 @@ export function AccountList({ canCreate }: { canCreate: boolean }) {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="account-role">Vai trò</Label>
+          <Label htmlFor="account-role">{t("accounts.roleFilter")}</Label>
           <FilterSelect
             id="account-role"
             value={role}
-            placeholder="Tất cả"
-            options={ROLE_OPTIONS}
+            placeholder={t("common.all")}
+            options={roleOptions}
             onChange={(event) => setRole(event.target.value)}
           />
         </div>
@@ -71,12 +72,12 @@ export function AccountList({ canCreate }: { canCreate: boolean }) {
         loading={query.loading}
         error={query.error}
         isEmpty={accounts.length === 0}
-        emptyText="Không có tài khoản phù hợp"
+        emptyText={t("accounts.empty")}
         onRetry={query.reload}
         emptyAction={
           hasFilter && (
             <Button variant="outline" size="sm" onClick={clearFilters}>
-              Xoá bộ lọc
+              {t("common.clearFilters")}
             </Button>
           )
         }
@@ -85,9 +86,9 @@ export function AccountList({ canCreate }: { canCreate: boolean }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Tên hiển thị</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Vai trò (trạng thái)</TableHead>
+              <TableHead>{t("accounts.displayName")}</TableHead>
+              <TableHead>{t("auth.email")}</TableHead>
+              <TableHead>{t("accounts.rolesWithStatus")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { msg } from "@/lib/i18n/zod-issue-message";
 import {
   participantFieldIssues,
   PARTICIPANT_STATUSES,
@@ -7,7 +8,7 @@ import {
   VALID_RANGE_MESSAGE,
 } from "@/lib/participants/participant-rules";
 
-/** F002 payloads, shared by the participant screens and the /api/participants routes. */
+/** F002 payloads, shared by the participant screens and the /api/participants routes. Messages are catalog keys. */
 
 const CODE_MAX = 20;
 const NAME_MAX = 100;
@@ -18,7 +19,7 @@ const SEARCH_MAX = 100;
 export const EXPIRY_DAYS_DEFAULT = 30;
 export const EXPIRY_DAYS_MIN = 1;
 export const EXPIRY_DAYS_MAX = 180;
-export const EXPIRY_DAYS_MESSAGE = `Nhập số ngày nguyên từ ${EXPIRY_DAYS_MIN} đến ${EXPIRY_DAYS_MAX}`;
+export const EXPIRY_DAYS_MESSAGE = msg("validation.expiryDays", { min: EXPIRY_DAYS_MIN, max: EXPIRY_DAYS_MAX });
 
 const emptyToNull = (value: unknown) => (value === "" ? null : value);
 
@@ -36,14 +37,14 @@ const optionalDate = (message: string) =>
   z.preprocess(emptyToNull, z.iso.date({ error: message }).nullish()).transform((value) => value ?? null);
 
 const name = z
-  .string({ error: "Nhập tên" })
+  .string({ error: msg("validation.nameRequired") })
   .trim()
-  .min(1, "Nhập tên")
-  .max(NAME_MAX, `Tên tối đa ${NAME_MAX} ký tự`);
-const basisNo = optionalText(BASIS_NO_MAX, `Số căn cứ tối đa ${BASIS_NO_MAX} ký tự`);
-const validFrom = z.iso.date({ error: "Nhập ngày bắt đầu hiệu lực" });
-const validTo = optionalDate("Ngày hết hiệu lực không hợp lệ");
-const contactMessage = `Liên hệ tối đa ${CONTACT_MAX} ký tự`;
+  .min(1, msg("validation.nameRequired"))
+  .max(NAME_MAX, msg("validation.nameTooLong", { max: NAME_MAX }));
+const basisNo = optionalText(BASIS_NO_MAX, msg("validation.basisNoTooLong", { max: BASIS_NO_MAX }));
+const validFrom = z.iso.date({ error: msg("validation.validFromRequired") });
+const validTo = optionalDate(msg("validation.validToInvalid"));
+const contactMessage = msg("validation.contactTooLong", { max: CONTACT_MAX });
 const contact = optionalText(CONTACT_MAX, contactMessage);
 /** PATCH: key omitted → undefined (stored value kept); "" / null → null (cleared). */
 const contactPatch = z
@@ -53,12 +54,12 @@ const contactPatch = z
   .nullish()
   .transform((value) => (value === undefined ? undefined : value || null));
 const reason = z
-  .string({ error: "Nhập lý do" })
+  .string({ error: msg("validation.reasonRequired") })
   .trim()
-  .min(1, "Nhập lý do")
-  .max(REASON_MAX, `Lý do tối đa ${REASON_MAX} ký tự`);
+  .min(1, msg("validation.reasonRequired"))
+  .max(REASON_MAX, msg("validation.reasonTooLong", { max: REASON_MAX }));
 /** FR-403: the updated_at the client loaded, echoed back verbatim for the optimistic lock. */
-const expectedUpdatedAt = z.iso.datetime({ offset: true, error: "Hồ sơ đã được thay đổi, hãy tải lại" });
+const expectedUpdatedAt = z.iso.datetime({ offset: true, error: msg("apiErrors.STALE") });
 
 /**
  * A3 · POST /api/participants. `basis` and `status` are not accepted (set by the server,
@@ -66,12 +67,12 @@ const expectedUpdatedAt = z.iso.datetime({ offset: true, error: "Hồ sơ đã �
  */
 export const createParticipantSchema = z
   .object({
-    type: z.enum(PARTICIPANT_TYPES, { error: "Chọn loại người tham gia" }),
+    type: z.enum(PARTICIPANT_TYPES, { error: msg("validation.typeRequired") }),
     code: z
-      .string({ error: "Nhập mã gồm chữ và số" })
+      .string({ error: msg("validation.codeInvalid") })
       .trim()
-      .regex(/^[A-Za-z0-9]+$/, "Nhập mã gồm chữ và số")
-      .max(CODE_MAX, `Mã tối đa ${CODE_MAX} ký tự`),
+      .regex(/^[A-Za-z0-9]+$/, msg("validation.codeInvalid"))
+      .max(CODE_MAX, msg("validation.codeTooLong", { max: CODE_MAX })),
     name,
     basis_no: basisNo,
     valid_from: validFrom,
@@ -106,7 +107,7 @@ export const updateParticipantSchema = z
 
 /** A5 · POST /api/participants/{id}/status. `valid_to` is used (and required) only by reinstate. */
 export const participantStatusSchema = z.object({
-  action: z.enum(STATUS_ACTIONS, { error: "Thao tác không hợp lệ" }),
+  action: z.enum(STATUS_ACTIONS, { error: msg("validation.actionInvalid") }),
   reason,
   valid_to: validTo,
   expected_updated_at: expectedUpdatedAt,
@@ -114,9 +115,9 @@ export const participantStatusSchema = z.object({
 
 /** A1 · GET /api/participants?type=&status=&q= (status filters the effective status). */
 export const participantListQuerySchema = z.object({
-  type: z.enum(PARTICIPANT_TYPES, { error: "Loại người tham gia không hợp lệ" }).optional(),
-  status: z.enum(PARTICIPANT_STATUSES, { error: "Trạng thái không hợp lệ" }).optional(),
-  q: z.string().trim().max(SEARCH_MAX, "Từ khoá tìm kiếm quá dài").optional(),
+  type: z.enum(PARTICIPANT_TYPES, { error: msg("validation.typeFilterInvalid") }).optional(),
+  status: z.enum(PARTICIPANT_STATUSES, { error: msg("validation.statusFilterInvalid") }).optional(),
+  q: z.string().trim().max(SEARCH_MAX, msg("validation.searchTooLong")).optional(),
 });
 
 /** A6 · GET /api/participants/expiring?days=&includeExpired= (BR-006, FR-352). */
@@ -128,7 +129,7 @@ export const expiringQuerySchema = z.object({
     .max(EXPIRY_DAYS_MAX, EXPIRY_DAYS_MESSAGE)
     .default(EXPIRY_DAYS_DEFAULT),
   includeExpired: z
-    .enum(["true", "false"], { error: "includeExpired phải là true hoặc false" })
+    .enum(["true", "false"], { error: msg("validation.includeExpiredInvalid") })
     .default("false")
     .transform((value) => value === "true"),
 });

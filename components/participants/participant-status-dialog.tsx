@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { callApi } from "@/lib/api/call-api";
+import { useApiErrorText } from "@/lib/api/use-api-error-text";
+import { useT } from "@/lib/i18n/i18n-provider";
 import type { ParticipantDetail } from "@/lib/participants/participant-record";
-import { ACTION_LABELS, ACTION_TARGET, type StatusAction } from "@/lib/participants/participant-rules";
+import { ACTION_TARGET, type StatusAction } from "@/lib/participants/participant-rules";
 
 type Props = {
   participant: ParticipantDetail;
@@ -24,6 +26,8 @@ type Props = {
  * The loaded updated_at goes along for the optimistic lock (FR-403).
  */
 export function ParticipantStatusDialog({ participant, action, onClose, onDone }: Props) {
+  const t = useT();
+  const errorText = useApiErrorText();
   const [reason, setReason] = useState("");
   const [validTo, setValidTo] = useState("");
   const [errors, setErrors] = useState<{ reason?: string; valid_to?: string; form?: string }>({});
@@ -41,9 +45,9 @@ export function ParticipantStatusDialog({ participant, action, onClose, onDone }
     event.preventDefault();
     if (!action) return;
     const found: typeof errors = {};
-    if (!reason.trim()) found.reason = "Nhập lý do";
+    if (!reason.trim()) found.reason = t("validation.reasonRequired");
     if (action === "reinstate" && (!validTo || (participant.reference_date && validTo <= participant.reference_date))) {
-      found.valid_to = "Nhập ngày hết hiệu lực mới sau ngày nghiệp vụ hiện tại";
+      found.valid_to = t("validation.newValidToAfterReference");
     }
     if (found.reason || found.valid_to) {
       setErrors(found);
@@ -62,10 +66,10 @@ export function ParticipantStatusDialog({ participant, action, onClose, onDone }
     });
     setSaving(false);
     if (!result.ok) {
-      setErrors({ form: result.message });
+      setErrors({ form: errorText(result) });
       return;
     }
-    toast.success("Đã lưu");
+    toast.success(t("common.saved"));
     setReason("");
     setValidTo("");
     setErrors({});
@@ -78,19 +82,21 @@ export function ParticipantStatusDialog({ participant, action, onClose, onDone }
         {action && (
           <form onSubmit={submit} noValidate className="flex flex-col gap-4">
             <DialogHeader>
-              <DialogTitle>{ACTION_LABELS[action]}</DialogTitle>
+              <DialogTitle>{t(`participants.actions.${action}`)}</DialogTitle>
               <DialogDescription>
-                {participant.code} {participant.name}: {participant.effective_status ?? "—"} → {ACTION_TARGET[action]}
+                {participant.code} {participant.name}:{" "}
+                {participant.effective_status ? t(`enums.participantStatus.${participant.effective_status}`) : "—"} →{" "}
+                {t(`enums.participantStatus.${ACTION_TARGET[action]}`)}
               </DialogDescription>
             </DialogHeader>
             {action === "reinstate" && (
-              <FormField id="status-valid-to" label="Ngày hết hiệu lực mới" required error={errors.valid_to}>
+              <FormField id="status-valid-to" label={t("participants.newValidTo")} required error={errors.valid_to}>
                 {(control) => (
                   <Input {...control} type="date" value={validTo} onChange={(event) => setValidTo(event.target.value)} />
                 )}
               </FormField>
             )}
-            <FormField id="status-reason" label="Lý do" required error={errors.reason}>
+            <FormField id="status-reason" label={t("participants.reason")} required error={errors.reason}>
               {(control) => (
                 <textarea
                   {...control}
@@ -107,10 +113,10 @@ export function ParticipantStatusDialog({ participant, action, onClose, onDone }
             )}
             <DialogFooter>
               <Button type="button" variant="outline" disabled={saving} onClick={close}>
-                Huỷ
+                {t("common.cancel")}
               </Button>
               <Button type="submit" disabled={saving} aria-busy={saving}>
-                {saving ? "Đang lưu…" : "Xác nhận"}
+                {saving ? t("common.saving") : t("common.confirm")}
               </Button>
             </DialogFooter>
           </form>

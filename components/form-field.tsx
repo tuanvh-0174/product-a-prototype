@@ -15,7 +15,7 @@ type FormFieldProps = {
   error?: string;
   /** Shows a "*" after the label (the requirement itself is still validated by zod). */
   required?: boolean;
-  /** Extra text under the control (e.g. "để trống = không giới hạn"). */
+  /** Extra text under the control (e.g. "leave empty = no limit"). */
   hint?: string;
   children: (control: FieldControlProps) => ReactNode;
 };

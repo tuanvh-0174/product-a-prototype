@@ -4,11 +4,7 @@ import { readJsonBody } from "@/lib/api/read-json-body";
 import { requireRole } from "@/lib/auth/require-role";
 import { ACCESS, hasAnyRole } from "@/lib/auth/role-menu";
 import { isSameInstant, loadParticipantDetail } from "@/lib/participants/load-participant-detail";
-import {
-  NO_OPEN_BUSINESS_DAY_MESSAGE,
-  PARTICIPANT_NOT_FOUND_MESSAGE,
-  STALE_MESSAGE,
-} from "@/lib/participants/participant-record";
+import { decodeMessage } from "@/lib/i18n/zod-issue-message";
 import { participantFieldIssues } from "@/lib/participants/participant-rules";
 import { participantIdSchema, updateParticipantSchema } from "@/lib/validation/participant-schemas";
 
@@ -60,16 +56,16 @@ export async function PATCH(request: Request, context: RouteContext<"/api/partic
     if (!current.ok) return dbErrorResponse("participants/update lookup", current.error);
     const row = current.participant;
     if (!row) return notFound();
-    if (!isSameInstant(row.updated_at, input.expected_updated_at)) return fail(409, "STALE", STALE_MESSAGE);
+    if (!isSameInstant(row.updated_at, input.expected_updated_at)) return fail(409, "STALE");
     if (!row.reference_date || !row.effective_status) {
-      return fail(409, "NO_OPEN_BUSINESS_DAY", NO_OPEN_BUSINESS_DAY_MESSAGE);
+      return fail(409, "NO_OPEN_BUSINESS_DAY");
     }
 
     const issue = participantFieldIssues(row.type, input)[0];
-    if (issue) return fail(422, "VALIDATION_FAILED", issue.message);
+    if (issue) return fail(422, "VALIDATION_FAILED", decodeMessage(issue.message));
     const isExpired = row.effective_status === "失効";
     if (isExpired && input.valid_to !== row.valid_to) {
-      return fail(422, "EXPIRED_USE_REINSTATE", "Hồ sơ đã hết hiệu lực, hãy dùng Cấp lại");
+      return fail(422, "EXPIRED_USE_REINSTATE");
     }
     const expiresNow = !isExpired && input.valid_to !== null && input.valid_to <= row.reference_date;
 
@@ -89,7 +85,7 @@ export async function PATCH(request: Request, context: RouteContext<"/api/partic
       .select("id")
       .maybeSingle();
     if (error) return dbErrorResponse("participants/update", error);
-    if (!data) return fail(409, "STALE", STALE_MESSAGE);
+    if (!data) return fail(409, "STALE");
 
     const updated = await loadParticipantDetail(supabase, id.data, true);
     if (!updated.ok) return dbErrorResponse("participants/update reload", updated.error);
@@ -101,5 +97,5 @@ export async function PATCH(request: Request, context: RouteContext<"/api/partic
 }
 
 function notFound() {
-  return fail(404, "NOT_FOUND", PARTICIPANT_NOT_FOUND_MESSAGE);
+  return fail(404, "NOT_FOUND", { key: "apiDetails.participantNotFound" });
 }

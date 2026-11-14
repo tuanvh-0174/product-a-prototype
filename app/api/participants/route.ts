@@ -5,12 +5,7 @@ import { readQueryParams } from "@/lib/api/read-query-params";
 import { requireRole } from "@/lib/auth/require-role";
 import { ACCESS } from "@/lib/auth/role-menu";
 import { loadParticipantDetail } from "@/lib/participants/load-participant-detail";
-import {
-  CODE_TAKEN_MESSAGE,
-  LIST_COLUMNS,
-  PARTICIPANT_VIEW,
-  type ParticipantListItem,
-} from "@/lib/participants/participant-record";
+import { LIST_COLUMNS, PARTICIPANT_VIEW, type ParticipantListItem } from "@/lib/participants/participant-record";
 import { BASIS_BY_TYPE } from "@/lib/participants/participant-rules";
 import { createParticipantSchema, participantListQuerySchema } from "@/lib/validation/participant-schemas";
 
@@ -24,7 +19,7 @@ import { createParticipantSchema, participantListQuerySchema } from "@/lib/valid
 export async function GET(request: Request) {
   const guard = await requireRole(ACCESS.participantsRead);
   if (!guard.ok) return guard.response;
-  const query = readQueryParams(request, participantListQuerySchema);
+  const query = await readQueryParams(request, participantListQuerySchema);
   if (!query.ok) return query.response;
 
   try {
@@ -79,7 +74,7 @@ export async function POST(request: Request) {
       .select("id")
       .single();
     if (error) {
-      if (mapDbError(error)?.code === "CONFLICT") return fail(409, "CODE_TAKEN", CODE_TAKEN_MESSAGE);
+      if (mapDbError(error)?.code === "CONFLICT") return fail(409, "CODE_TAKEN");
       return dbErrorResponse("participants/create", error);
     }
 

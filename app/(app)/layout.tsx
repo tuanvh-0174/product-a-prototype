@@ -6,7 +6,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { loadMeStateSafe } from "@/lib/auth/load-me";
-import { NO_ACTIVE_ROLE_MESSAGE } from "@/lib/auth/require-role";
+import { getT } from "@/lib/i18n/server";
 
 /**
  * Shell of every signed-in page. Runs the A3 (`/api/me`) logic server-side on each request:
@@ -17,17 +17,24 @@ import { NO_ACTIVE_ROLE_MESSAGE } from "@/lib/auth/require-role";
  */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const state = await loadMeStateSafe();
+  const t = await getT();
   if (state.status === "error") {
-    return <ShellMessage title="Không tải được trang" text="Có lỗi xảy ra, hãy thử lại" action={<RetryLink />} />;
+    return (
+      <ShellMessage
+        title={t("auth.loadErrorTitle")}
+        text={t("apiErrors.INTERNAL_ERROR")}
+        action={
+          <Link href="/" className={buttonVariants({ variant: "outline" })}>
+            {t("common.retry")}
+          </Link>
+        }
+      />
+    );
   }
   if (state.status === "anonymous") redirect("/login");
   if (state.status === "no-active-role") {
     return (
-      <ShellMessage
-        title={NO_ACTIVE_ROLE_MESSAGE}
-        text="Hãy đăng xuất và liên hệ quản trị hệ thống nếu cần quyền truy cập."
-        action={<LogoutButton />}
-      />
+      <ShellMessage title={t("apiErrors.NO_ACTIVE_ROLE")} text={t("auth.noRoleHint")} action={<LogoutButton />} />
     );
   }
 
@@ -56,13 +63,5 @@ function ShellMessage({ title, text, action }: { title: string; text: string; ac
         </CardContent>
       </Card>
     </main>
-  );
-}
-
-function RetryLink() {
-  return (
-    <Link href="/" className={buttonVariants({ variant: "outline" })}>
-      Thử lại
-    </Link>
   );
 }

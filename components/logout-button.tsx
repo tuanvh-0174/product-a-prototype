@@ -4,11 +4,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { readApiErrorMessage } from "@/lib/api/read-api-error-message";
-
-const RETRY_MESSAGE = "Không đăng xuất được, hãy thử lại";
+import { useT } from "@/lib/i18n/i18n-provider";
 
 /** A2 logout: ends the session, then a full navigation to /login drops all client state. */
 export function LogoutButton() {
+  const t = useT();
   const [pending, setPending] = useState(false);
 
   async function logout() {
@@ -21,16 +21,16 @@ export function LogoutButton() {
         return;
       }
       const body: unknown = await response.json().catch(() => null);
-      toast.error(readApiErrorMessage(body) ?? RETRY_MESSAGE);
+      toast.error(readApiErrorMessage(body) ?? t("auth.logoutRetry"));
     } catch {
-      toast.error(RETRY_MESSAGE);
+      toast.error(t("auth.logoutRetry"));
     }
     setPending(false);
   }
 
   return (
     <Button variant="outline" onClick={logout} disabled={pending} aria-busy={pending}>
-      {pending ? "Đang đăng xuất…" : "Đăng xuất"}
+      {pending ? t("auth.loggingOut") : t("auth.logout")}
     </Button>
   );
 }

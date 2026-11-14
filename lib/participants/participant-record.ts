@@ -51,8 +51,3 @@ export const PARTICIPANT_VIEW = "participants_effective";
 export const LIST_COLUMNS = "id, code, name, type, basis, basis_no, valid_from, valid_to, status, effective_status";
 export const DETAIL_COLUMNS = `${LIST_COLUMNS}, last_reason, created_at, updated_at, reference_date`;
 export const EXPIRING_COLUMNS = "id, code, name, type, basis, basis_no, valid_to, status, effective_status, days_left";
-
-export const PARTICIPANT_NOT_FOUND_MESSAGE = "Không tìm thấy hồ sơ";
-export const STALE_MESSAGE = "Hồ sơ đã được thay đổi, hãy tải lại";
-export const NO_OPEN_BUSINESS_DAY_MESSAGE = "Chưa có ngày nghiệp vụ đang mở (未締め), không xác định được ngày tham chiếu";
-export const CODE_TAKEN_MESSAGE = "Mã này đã được dùng";

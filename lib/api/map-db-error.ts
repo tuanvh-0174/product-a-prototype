@@ -1,30 +1,33 @@
 import type { NextResponse } from "next/server";
-import { fail, internalError, UNAUTHENTICATED_MESSAGE, type ApiErrorBody } from "./json-response";
+import type { ApiErrorCode } from "@/lib/i18n/types";
+import { fail, internalError, type ApiErrorBody } from "./json-response";
 
 /**
  * The one place where database errors become HTTP errors.
  *
  * Convention for RPC functions (SECURITY DEFINER): raise a business error as
  *   raise exception using errcode = 'P0001', message = '<APP_CODE>', detail = '<user message>';
- * `message` must be a key of APP_ERROR_CODES; `detail` (optional) is shown to the user
- * verbatim, so it must be fixed user-facing text — never identifiers or row data.
+ * `message` must be a key of APP_ERROR_CODES. The user-facing text comes from the catalog
+ * (apiErrors, by code, in the request's locale): `detail` is never shown, so SQL holds no UI
+ * text. A rule that needs its own message raises its own code (add it to APP_ERROR_CODES and
+ * to apiErrors in all three locales).
  * Role checks may instead raise SQLSTATE '42501' (insufficient_privilege) → 403;
  * 42501 is also a missing GRANT (deploy bug), so it is logged before mapping.
  * Anything unmapped is a 500 and is logged; raw database text never reaches the client.
  */
 
 type MappedStatus = 401 | 403 | 404 | 409 | 422;
-type AppErrorSpec = { status: MappedStatus; message: string };
+type AppErrorSpec = { status: MappedStatus };
 
-/** Business error codes an RPC may raise. Add feature codes (DAY_LOCKED, ...) here. */
+/** Business error codes an RPC may raise, with their HTTP status. Add feature codes (DAY_LOCKED, ...) here. */
 export const APP_ERROR_CODES = {
-  UNAUTHENTICATED: { status: 401, message: UNAUTHENTICATED_MESSAGE },
-  FORBIDDEN: { status: 403, message: "Bạn không có quyền dùng chức năng này" },
-  NOT_FOUND: { status: 404, message: "Không tìm thấy dữ liệu" },
-  CONFLICT: { status: 409, message: "Dữ liệu bị trùng hoặc vừa bị người khác thay đổi" },
-  INVALID_STATE: { status: 409, message: "Trạng thái hiện tại không cho phép thao tác này" },
-  VALIDATION_FAILED: { status: 422, message: "Dữ liệu không hợp lệ" },
-} satisfies Record<string, AppErrorSpec>;
+  UNAUTHENTICATED: { status: 401 },
+  FORBIDDEN: { status: 403 },
+  NOT_FOUND: { status: 404 },
+  CONFLICT: { status: 409 },
+  INVALID_STATE: { status: 409 },
+  VALIDATION_FAILED: { status: 422 },
+} satisfies Partial<Record<ApiErrorCode, AppErrorSpec>>;
 
 export type AppErrorCode = keyof typeof APP_ERROR_CODES;
 
@@ -50,10 +53,10 @@ const SQLSTATE_TO_APP_CODE: Record<string, AppErrorCode> = {
 
 const RAISE_EXCEPTION = "P0001";
 
-export type MappedDbError = { status: MappedStatus; code: AppErrorCode; message: string };
+export type MappedDbError = { status: MappedStatus; code: AppErrorCode };
 
 /** Shape of PostgrestError (supabase-js) without importing the class. */
-type DbErrorLike = { code: string; message: string; details?: string | null };
+type DbErrorLike = { code: string; message: string };
 
 function isDbErrorLike(err: unknown): err is DbErrorLike {
   if (typeof err !== "object" || err === null) return false;
@@ -72,21 +75,18 @@ export function mapDbError(err: unknown): MappedDbError | null {
   if (err.code === RAISE_EXCEPTION) {
     const appCode = err.message.trim();
     if (!isAppErrorCode(appCode)) return null;
-    const detail = err.details?.trim();
-    const spec = APP_ERROR_CODES[appCode];
-    return { status: spec.status, code: appCode, message: detail || spec.message };
+    return { status: APP_ERROR_CODES[appCode].status, code: appCode };
   }
 
   const appCode = SQLSTATE_TO_APP_CODE[err.code];
   if (!appCode) return null;
   if (err.code === "42501") console.warn("[db] 42501 insufficient_privilege (role check or missing GRANT):", err.message);
-  const spec = APP_ERROR_CODES[appCode];
-  return { status: spec.status, code: appCode, message: spec.message };
+  return { status: APP_ERROR_CODES[appCode].status, code: appCode };
 }
 
 /** JSON error response for a database error; unmapped errors become a logged 500. */
-export function dbErrorResponse(context: string, err: unknown): NextResponse<ApiErrorBody> {
+export async function dbErrorResponse(context: string, err: unknown): Promise<NextResponse<ApiErrorBody>> {
   const mapped = mapDbError(err);
   if (!mapped) return internalError(context, err);
-  return fail(mapped.status, mapped.code, mapped.message);
+  return fail(mapped.status, mapped.code);
 }

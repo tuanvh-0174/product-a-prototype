@@ -1,0 +1,20 @@
+export const nav = {
+  home: "Trang chủ",
+  homeTitle: "Chức năng của bạn",
+  homeEmpty: "Chưa có chức năng nào cho vai trò của bạn",
+  menuAria: "Menu theo vai trò",
+  effectiveRoles: "Vai trò hiệu lực",
+  notifications: "{count} thông báo (Mock)",
+  menu: {
+    participants: "Người tham gia",
+    expiring: "Cảnh báo hết hạn tư cách",
+    lots: "Danh sách lô",
+    trades: "Giao dịch",
+    deliveries: "Theo dõi giao hàng",
+    reconciliation: "Đối soát",
+    businessDays: "Khoá ngày",
+    dailyReport: "Báo cáo ngày",
+    mock: "Màn hình Mock",
+    accounts: "Tài khoản",
+  },
+};

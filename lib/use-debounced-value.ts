@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** Returns `value` once it has stopped changing for `delayMs` (search boxes: "có trễ ngắn"). */
+/** Returns `value` once it has stopped changing for `delayMs` (search boxes wait a short moment before querying). */
 export function useDebouncedValue<T>(value: T, delayMs = 300): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {

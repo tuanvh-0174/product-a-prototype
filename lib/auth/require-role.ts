@@ -2,13 +2,9 @@ import "server-only";
 
 import type { User } from "@supabase/supabase-js";
 import type { NextResponse } from "next/server";
-import { fail, internalError, unauthenticated, type ApiErrorBody } from "@/lib/api/json-response";
-import { APP_ERROR_CODES } from "@/lib/api/map-db-error";
+import { fail, internalError, type ApiErrorBody } from "@/lib/api/json-response";
 import { getSessionRoles, type SessionSupabase } from "./get-session-roles";
 import { hasAnyRole, type RoleCode } from "./role-menu";
-
-const NO_ACTIVE_ROLE_CODE = "NO_ACTIVE_ROLE";
-export const NO_ACTIVE_ROLE_MESSAGE = "Tài khoản chưa có vai trò hiệu lực";
 
 export type AuthorizedSession = {
   user: User;
@@ -32,15 +28,15 @@ export type RoleGuard =
 export async function requireRole(allowed: readonly RoleCode[]): Promise<RoleGuard> {
   try {
     const session = await getSessionRoles();
-    if (session.status === "anonymous") return { ok: false, response: unauthenticated() };
+    if (session.status === "anonymous") return { ok: false, response: await fail(401, "UNAUTHENTICATED") };
     if (session.roles.length === 0) {
-      return { ok: false, response: fail(403, NO_ACTIVE_ROLE_CODE, NO_ACTIVE_ROLE_MESSAGE) };
+      return { ok: false, response: await fail(403, "NO_ACTIVE_ROLE") };
     }
     if (!hasAnyRole(session.roles, allowed)) {
-      return { ok: false, response: fail(403, "FORBIDDEN", APP_ERROR_CODES.FORBIDDEN.message) };
+      return { ok: false, response: await fail(403, "FORBIDDEN") };
     }
     return { ok: true, session: { user: session.user, roles: session.roles, supabase: session.supabase } };
   } catch (err) {
-    return { ok: false, response: internalError("requireRole", err) };
+    return { ok: false, response: await internalError("requireRole", err) };
   }
 }

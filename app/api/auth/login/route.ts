@@ -11,7 +11,6 @@ type ServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
 /** BR-001: a role counts only while its user_roles.status is 付与. */
 const ACTIVE_ROLE_STATUS = "付与";
-const NO_ACTIVE_ROLE_MESSAGE = "Tài khoản chưa có vai trò hiệu lực";
 
 /**
  * A1 · POST /api/auth/login — public (the only API exception in proxy.ts).
@@ -39,7 +38,7 @@ export async function POST(request: Request) {
     }
     if (activeRoles === 0) {
       await endSession(supabase);
-      return fail(403, "NO_ACTIVE_ROLE", NO_ACTIVE_ROLE_MESSAGE);
+      return fail(403, "NO_ACTIVE_ROLE");
     }
     return ok({ signedIn: true });
   } catch (err) {
@@ -48,13 +47,13 @@ export async function POST(request: Request) {
 }
 
 /** Any client-side auth rejection is reported generically, so no field or account state leaks. */
-function signInFailure(error: AuthError) {
+async function signInFailure(error: AuthError) {
   const status = error.status ?? 0;
   if (status >= 400 && status < 500 && status !== 429) {
-    return fail(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
+    return fail(401, "INVALID_CREDENTIALS");
   }
   console.error("[auth/login] Supabase Auth unavailable:", error.name, status || "no status");
-  return fail(503, "AUTH_UNAVAILABLE", "Không đăng nhập được, hãy thử lại");
+  return fail(503, "AUTH_UNAVAILABLE");
 }
 
 /**

@@ -5,15 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readApiErrorMessage } from "@/lib/api/read-api-error-message";
+import { useT } from "@/lib/i18n/i18n-provider";
+import type { Translate } from "@/lib/i18n/translate";
+import { translateIssue } from "@/lib/i18n/zod-issue-message";
 import { loginSchema, type LoginInput } from "@/lib/validation/login-schema";
 
 type Field = keyof LoginInput;
 type FieldErrors = Partial<Record<Field, string>>;
 
-const RETRY_MESSAGE = "Không đăng nhập được, hãy thử lại";
-
 /** SCR-Login form: E01 email, E02 password, E03 submit, E04 error alert. */
 export function LoginForm() {
+  const t = useT();
   const [values, setValues] = useState<LoginInput>({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export function LoginForm() {
     if (!values.email.trim()) return; // "required" is reported on submit only
     const result = loginSchema.shape.email.safeParse(values.email);
     if (!result.success) {
-      setFieldErrors((current) => ({ ...current, email: result.error.issues[0]?.message }));
+      setFieldErrors((current) => ({ ...current, email: translateIssue(t, result.error.issues[0]) }));
     }
   }
 
@@ -43,13 +45,13 @@ export function LoginForm() {
     event.preventDefault();
     const parsed = loginSchema.safeParse(values);
     if (!parsed.success) {
-      setFieldErrors(firstIssuePerField(parsed.error.issues));
+      setFieldErrors(firstIssuePerField(parsed.error.issues, t));
       return;
     }
 
     setSubmitting(true);
     setFormError(null);
-    const errorMessage = await postLogin(parsed.data);
+    const errorMessage = await postLogin(parsed.data, t);
     if (errorMessage === null) {
       // Full navigation so the home page renders with the new session cookie.
       window.location.replace("/");
@@ -63,7 +65,7 @@ export function LoginForm() {
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <FormField
         field="email"
-        label="Email"
+        label={t("auth.email")}
         type="email"
         autoComplete="email"
         autoFocus
@@ -74,7 +76,7 @@ export function LoginForm() {
       />
       <FormField
         field="password"
-        label="Mật khẩu"
+        label={t("auth.password")}
         type="password"
         autoComplete="current-password"
         value={values.password}
@@ -92,7 +94,7 @@ export function LoginForm() {
         </p>
       )}
       <Button type="submit" disabled={submitting} aria-busy={submitting}>
-        {submitting ? "Đang đăng nhập…" : "Đăng nhập"}
+        {submitting ? t("auth.submitting") : t("auth.submit")}
       </Button>
     </form>
   );
@@ -132,19 +134,19 @@ function FormField({ field, label, error, onChange, ...inputProps }: FormFieldPr
   );
 }
 
-function firstIssuePerField(issues: { path: PropertyKey[]; message: string }[]): FieldErrors {
+function firstIssuePerField(issues: { path: PropertyKey[]; message: string }[], t: Translate): FieldErrors {
   const errors: FieldErrors = {};
   for (const issue of issues) {
     const field = issue.path[0];
     if ((field === "email" || field === "password") && !errors[field]) {
-      errors[field] = issue.message;
+      errors[field] = translateIssue(t, issue);
     }
   }
   return errors;
 }
 
 /** Returns null on success, otherwise the message to show in E04. */
-async function postLogin(input: LoginInput): Promise<string | null> {
+async function postLogin(input: LoginInput, t: Translate): Promise<string | null> {
   try {
     const response = await fetch("/api/auth/login", {
       method: "POST",
@@ -153,8 +155,8 @@ async function postLogin(input: LoginInput): Promise<string | null> {
     });
     if (response.ok) return null;
     const body: unknown = await response.json().catch(() => null);
-    return readApiErrorMessage(body) ?? RETRY_MESSAGE;
+    return readApiErrorMessage(body) ?? t("apiErrors.AUTH_UNAVAILABLE");
   } catch {
-    return RETRY_MESSAGE;
+    return t("apiErrors.AUTH_UNAVAILABLE");
   }
 }

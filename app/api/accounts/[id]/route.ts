@@ -1,10 +1,11 @@
-import { ACCOUNT_NOT_FOUND_MESSAGE, ACCOUNT_SELECT, toAccountDetail } from "@/lib/accounts/account-record";
+import { ACCOUNT_SELECT, toAccountDetail } from "@/lib/accounts/account-record";
 import { loadAccountEmails } from "@/lib/accounts/load-account-emails";
 import { fail, internalError, ok } from "@/lib/api/json-response";
 import { dbErrorResponse } from "@/lib/api/map-db-error";
 import { readJsonBody } from "@/lib/api/read-json-body";
 import { requireRole, type AuthorizedSession } from "@/lib/auth/require-role";
 import { ACCESS, hasAnyRole } from "@/lib/auth/role-menu";
+import { getT } from "@/lib/i18n/server";
 import { accountIdSchema, updateAccountSchema } from "@/lib/validation/account-schemas";
 
 /**
@@ -27,7 +28,8 @@ export async function GET(_request: Request, context: RouteContext<"/api/account
     if (!data) return notFound();
     const emails = await loadAccountEmails(guard.session.supabase, [data.id]);
     if ("error" in emails) return dbErrorResponse("accounts/detail emails", emails.error);
-    return ok(toAccountDetail(data, emails.emails.get(data.id) ?? "", callerOf(guard.session)));
+    const t = await getT();
+    return ok(toAccountDetail(data, emails.emails.get(data.id) ?? "", callerOf(guard.session), t));
   } catch (err) {
     return internalError("accounts/detail", err);
   }
@@ -56,7 +58,8 @@ export async function PATCH(request: Request, context: RouteContext<"/api/accoun
     if (!data) return notFound();
     const emails = await loadAccountEmails(guard.session.supabase, [data.id]);
     if ("error" in emails) return dbErrorResponse("accounts/update emails", emails.error);
-    return ok(toAccountDetail(data, emails.emails.get(data.id) ?? "", callerOf(guard.session)));
+    const t = await getT();
+    return ok(toAccountDetail(data, emails.emails.get(data.id) ?? "", callerOf(guard.session), t));
   } catch (err) {
     return internalError("accounts/update", err);
   }
@@ -67,5 +70,5 @@ function callerOf(session: AuthorizedSession) {
 }
 
 function notFound() {
-  return fail(404, "NOT_FOUND", ACCOUNT_NOT_FOUND_MESSAGE);
+  return fail(404, "NOT_FOUND", { key: "apiDetails.accountNotFound" });
 }

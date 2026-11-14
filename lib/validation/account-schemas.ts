@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { ROLE_CODES } from "@/lib/auth/role-menu";
+import { msg } from "@/lib/i18n/zod-issue-message";
 
-/** F001 account / role payloads. Shared by the account screens and the /api/accounts routes. */
+/** F001 account / role payloads. Shared by the account screens and the /api/accounts routes. Messages are catalog keys. */
 
 const EMAIL_MAX = 254;
 const DISPLAY_NAME_MAX = 100;
-/** A8: "≥ 8 ký tự" (same as the demo seed); 72 = bcrypt input limit of Supabase Auth. */
+/** A8: at least 8 characters (same as the demo seed); 72 = bcrypt input limit of Supabase Auth. */
 export const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
 const SEARCH_MAX = 100;
@@ -13,27 +14,27 @@ const SEARCH_MAX = 100;
 export const ROLE_STATUSES = ["付与", "停止"] as const;
 export type RoleStatus = (typeof ROLE_STATUSES)[number];
 
-const UNKNOWN_ROLE_MESSAGE = "Vai trò này không dùng trong hệ thống";
+const UNKNOWN_ROLE_MESSAGE = msg("validation.roleUnknown");
 
 const displayName = z
-  .string({ error: "Hãy nhập tên hiển thị" })
+  .string({ error: msg("validation.displayNameRequired") })
   .trim()
-  .min(1, "Hãy nhập tên hiển thị")
-  .max(DISPLAY_NAME_MAX, `Tên hiển thị tối đa ${DISPLAY_NAME_MAX} ký tự`);
+  .min(1, msg("validation.displayNameRequired"))
+  .max(DISPLAY_NAME_MAX, msg("validation.displayNameTooLong", { max: DISPLAY_NAME_MAX }));
 
 /** A8 · POST /api/accounts. Email is lower-cased (Supabase Auth stores it that way). */
 export const createAccountSchema = z.object({
   email: z
-    .string({ error: "Email không hợp lệ" })
+    .string({ error: msg("validation.emailInvalid") })
     .trim()
     .toLowerCase()
-    .max(EMAIL_MAX, "Email quá dài")
-    .pipe(z.email("Email không hợp lệ")),
+    .max(EMAIL_MAX, msg("validation.emailTooLong"))
+    .pipe(z.email(msg("validation.emailInvalid"))),
   displayName,
   password: z
-    .string({ error: `Mật khẩu cần tối thiểu ${PASSWORD_MIN} ký tự` })
-    .min(PASSWORD_MIN, `Mật khẩu cần tối thiểu ${PASSWORD_MIN} ký tự`)
-    .max(PASSWORD_MAX, `Mật khẩu tối đa ${PASSWORD_MAX} ký tự`),
+    .string({ error: msg("validation.passwordMin", { min: PASSWORD_MIN }) })
+    .min(PASSWORD_MIN, msg("validation.passwordMin", { min: PASSWORD_MIN }))
+    .max(PASSWORD_MAX, msg("validation.passwordMax", { max: PASSWORD_MAX })),
 });
 export type CreateAccountInput = z.infer<typeof createAccountSchema>;
 
@@ -47,12 +48,12 @@ export const grantRoleSchema = z.object({
 
 /** A7 · PATCH /api/accounts/{id}/roles/{roleCode}: 停止 = suspend, 付与 = reactivate (SM-001). */
 export const roleStatusSchema = z.object({
-  status: z.enum(ROLE_STATUSES, { error: "Trạng thái vai trò không hợp lệ" }),
+  status: z.enum(ROLE_STATUSES, { error: msg("validation.roleStatusInvalid") }),
 });
 
 /** A4 · GET /api/accounts?q=&role= (readQueryParams drops empty parameters). */
 export const accountListQuerySchema = z.object({
-  q: z.string().trim().max(SEARCH_MAX, "Từ khoá tìm kiếm quá dài").optional(),
+  q: z.string().trim().max(SEARCH_MAX, msg("validation.searchTooLong")).optional(),
   role: z.enum(ROLE_CODES, { error: UNKNOWN_ROLE_MESSAGE }).optional(),
 });
 

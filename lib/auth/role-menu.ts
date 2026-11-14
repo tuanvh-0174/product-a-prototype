@@ -1,7 +1,10 @@
+import type { MessageKey } from "@/lib/i18n/types";
+
 /**
  * Role catalogue, API access sets and the home menu (permissions.md §2-§3, F001 §4.6).
  * Pure constants shared by route handlers (requireRole) and pages (read-only rendering).
  * The menu is only the display layer: every API still checks roles itself.
+ * Role names and menu labels are catalog messages (`roles.*`, `nav.menu.*`), not constants.
  */
 
 /** The 8 grantable roles (FR-002, B8). ROLE-006 / ROLE-010 are never valid. */
@@ -17,17 +20,6 @@ export const ROLE_CODES = [
 ] as const;
 
 export type RoleCode = (typeof ROLE_CODES)[number];
-
-export const ROLE_LABELS: Record<RoleCode, string> = {
-  "ROLE-001": "受付担当",
-  "ROLE-002": "評価担当",
-  "ROLE-003": "取引担当",
-  "ROLE-004": "引渡し担当",
-  "ROLE-005": "照合事務局",
-  "ROLE-007": "システム管理者",
-  "ROLE-008": "市場管理者",
-  "ROLE-009": "内部監査",
-};
 
 export function isRoleCode(value: string): value is RoleCode {
   return (ROLE_CODES as readonly string[]).includes(value);
@@ -65,20 +57,20 @@ export type MenuHref =
   | "/mock"
   | "/accounts";
 
-export type MenuItem = { href: MenuHref; label: string };
+export type MenuItem = { href: MenuHref; labelKey: MessageKey };
 
-/** Menu items in display order; labels follow SCR-Home §7. */
+/** Menu items in display order; labels (nav.menu.*) follow SCR-Home §7. */
 const MENU_ITEMS: readonly MenuItem[] = [
-  { href: "/participants", label: "Người tham gia" },
-  { href: "/participants/expiring", label: "Cảnh báo hết hạn tư cách" },
-  { href: "/lots", label: "Danh sách lô" },
-  { href: "/trades", label: "Giao dịch" },
-  { href: "/deliveries", label: "Theo dõi giao hàng" },
-  { href: "/reconciliation", label: "Đối soát" },
-  { href: "/business-days", label: "Khoá ngày" },
-  { href: "/reports/daily", label: "Báo cáo ngày" },
-  { href: "/mock", label: "Màn hình Mock" },
-  { href: "/accounts", label: "Tài khoản" },
+  { href: "/participants", labelKey: "nav.menu.participants" },
+  { href: "/participants/expiring", labelKey: "nav.menu.expiring" },
+  { href: "/lots", labelKey: "nav.menu.lots" },
+  { href: "/trades", labelKey: "nav.menu.trades" },
+  { href: "/deliveries", labelKey: "nav.menu.deliveries" },
+  { href: "/reconciliation", labelKey: "nav.menu.reconciliation" },
+  { href: "/business-days", labelKey: "nav.menu.businessDays" },
+  { href: "/reports/daily", labelKey: "nav.menu.dailyReport" },
+  { href: "/mock", labelKey: "nav.menu.mock" },
+  { href: "/accounts", labelKey: "nav.menu.accounts" },
 ];
 
 /** ROLE_MENU (F001 §4.6): routes each role may READ. `/mock` stands for `/mock/*`. */

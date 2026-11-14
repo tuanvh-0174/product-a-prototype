@@ -2,23 +2,19 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
+import { getT } from "@/lib/i18n/server";
 import type { AuthorizedSession } from "./require-role";
 import { getSessionRoles } from "./get-session-roles";
-import {
-  menuForRoles,
-  NOTIFICATION_BADGE_MOCK,
-  ROLE_LABELS,
-  type MenuItem,
-  type RoleCode,
-} from "./role-menu";
+import { menuForRoles, NOTIFICATION_BADGE_MOCK, type MenuHref, type RoleCode } from "./role-menu";
 
 /** F001 A3 response body (`GET /api/me`). */
 export type Me = {
   id: string;
   displayName: string;
   email: string;
+  /** Role and menu labels are in the locale of the request. */
   roles: { code: RoleCode; label: string }[];
-  menu: MenuItem[];
+  menu: { href: MenuHref; label: string }[];
   /** FR-302: fixed number, shown with a Mock label. */
   notificationBadge: number;
 };
@@ -35,14 +31,15 @@ export async function buildMe(session: AuthorizedSession): Promise<Me> {
     .eq("id", session.user.id)
     .single();
   if (error) throw new Error(`profile lookup failed: ${error.code} ${error.message}`);
+  const t = await getT();
 
   return {
     id: data.id,
     displayName: data.display_name,
     // profiles.email is closed (0013); the login email is the same value (B17).
     email: session.user.email ?? "",
-    roles: session.roles.map((code) => ({ code, label: ROLE_LABELS[code] })),
-    menu: menuForRoles(session.roles),
+    roles: session.roles.map((code) => ({ code, label: t(`roles.${code}`) })),
+    menu: menuForRoles(session.roles).map((item) => ({ href: item.href, label: t(item.labelKey) })),
     notificationBadge: NOTIFICATION_BADGE_MOCK,
   };
 }

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { loadMeStateSafe } from "@/lib/auth/load-me";
+import { getT, pageMetadata } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Trang chủ — Product A" };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("nav.home");
 
 /**
  * SCR-Home (/): menu cards = union of the readable screens of every 付与 role (DEC-001,
@@ -14,16 +15,17 @@ export default async function HomePage() {
   const state = await loadMeStateSafe();
   if (state.status !== "ok") return null;
 
+  const t = await getT();
   const { menu } = state.me;
   return (
     <section aria-labelledby="home-title" className="flex flex-col gap-4">
       <h1 id="home-title" className="text-lg font-semibold">
-        Chức năng của bạn
+        {t("nav.homeTitle")}
       </h1>
       {menu.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Chưa có chức năng nào cho vai trò của bạn</p>
+        <p className="text-sm text-muted-foreground">{t("nav.homeEmpty")}</p>
       ) : (
-        <nav aria-label="Menu theo vai trò">
+        <nav aria-label={t("nav.menuAria")}>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {menu.map((item) => (
               <li key={item.href}>

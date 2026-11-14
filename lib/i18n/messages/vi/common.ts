@@ -1,0 +1,16 @@
+export const common = {
+  appName: "Product A",
+  appDescription: "Prototype quy trình bán buôn chợ cá",
+  language: "Ngôn ngữ",
+  retry: "Thử lại",
+  save: "Lưu",
+  saving: "Đang lưu…",
+  saved: "Đã lưu",
+  cancel: "Huỷ",
+  confirm: "Xác nhận",
+  loading: "Đang tải…",
+  all: "Tất cả",
+  clearFilters: "Xoá bộ lọc",
+  backHome: "Về trang chủ",
+  status: "Trạng thái",
+};

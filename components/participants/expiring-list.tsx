@@ -9,16 +9,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/use-api-query";
+import { formatNumber } from "@/lib/i18n/format";
+import { useLocale, useT } from "@/lib/i18n/i18n-provider";
+import { translateIssue } from "@/lib/i18n/zod-issue-message";
 import type { ExpiringItem, ExpiringResult } from "@/lib/participants/participant-record";
 import { EXPIRY_DAYS_DEFAULT, expiringQuerySchema } from "@/lib/validation/participant-schemas";
 
 /**
  * SCR-expiry-warning body (GET /api/participants/expiring, A6): reference date, N, total
- * (E02/E03/E05), "Sắp hết hạn" table (E06) and, when E04 is on, "Vừa hết hạn" (E11).
+ * (E02/E03/E05), "upcoming" table (E06) and, when E04 is on, "just expired" (E11).
  * N is applied on blur / Enter only when valid (1-180 integer); otherwise the field shows
  * the error and the previous result stays (FR-352). Rows open the profile (FR-353).
  */
 export function ExpiringList() {
+  const t = useT();
+  const locale = useLocale();
   const [daysInput, setDaysInput] = useState(String(EXPIRY_DAYS_DEFAULT));
   const [days, setDays] = useState(EXPIRY_DAYS_DEFAULT);
   const [daysError, setDaysError] = useState<string | undefined>();
@@ -31,7 +36,7 @@ export function ExpiringList() {
   function applyDays() {
     const parsed = expiringQuerySchema.shape.days.safeParse(daysInput.trim());
     if (!parsed.success) {
-      setDaysError(parsed.error.issues[0]?.message);
+      setDaysError(translateIssue(t, parsed.error.issues[0]));
       return;
     }
     setDaysError(undefined);
@@ -43,7 +48,7 @@ export function ExpiringList() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="expiry-days">Số ngày cảnh báo (N)</Label>
+          <Label htmlFor="expiry-days">{t("participants.daysLabel")}</Label>
           <Input
             id="expiry-days"
             inputMode="numeric"
@@ -58,7 +63,7 @@ export function ExpiringList() {
         </div>
         <label className="flex items-center gap-2 pb-1.5 text-sm">
           <input type="checkbox" checked={includeExpired} onChange={(event) => setIncludeExpired(event.target.checked)} />
-          Gồm hồ sơ vừa hết hạn
+          {t("participants.includeExpired")}
         </label>
       </div>
       {daysError && (
@@ -69,8 +74,9 @@ export function ExpiringList() {
 
       {result && (
         <p className="text-sm" aria-live="polite">
-          Ngày tham chiếu: <strong>{result.reference_date}</strong> · N = <strong>{result.days}</strong> · Tổng số:{" "}
-          <strong>{total}</strong>
+          {t("participants.referenceDate")}: <strong>{result.reference_date}</strong> · N ={" "}
+          <strong>{formatNumber(locale, result.days)}</strong> · {t("participants.total")}:{" "}
+          <strong>{formatNumber(locale, total)}</strong>
         </p>
       )}
       <QueryStatus loading={query.loading} error={query.error} isEmpty={false} emptyText="" onRetry={query.reload} />
@@ -78,17 +84,21 @@ export function ExpiringList() {
       {result && (
         <>
           <ExpiringGroup
-            title="Sắp hết hạn"
+            title={t("participants.upcoming")}
             rows={result.upcoming}
-            emptyText={`Không có hồ sơ sắp hết hạn trong ${result.days} ngày (ngày tham chiếu ${result.reference_date})`}
-            dayLabel={(row) => `còn ${row.days_left} ngày`}
+            emptyText={t("participants.upcomingEmpty", { days: result.days, date: result.reference_date })}
+            dayLabel={(row) => t("participants.daysLeft", { days: formatNumber(locale, row.days_left) })}
           />
           {includeExpired && (
             <ExpiringGroup
-              title="Vừa hết hạn"
+              title={t("participants.justExpired")}
               rows={result.expired}
-              emptyText={`Không có hồ sơ hết hạn trong ${result.days} ngày gần nhất`}
-              dayLabel={(row) => (row.days_left === 0 ? "hết hạn hôm nay" : `đã quá ${-row.days_left} ngày`)}
+              emptyText={t("participants.justExpiredEmpty", { days: result.days })}
+              dayLabel={(row) =>
+                row.days_left === 0
+                  ? t("participants.expiresToday")
+                  : t("participants.daysOverdue", { days: formatNumber(locale, -row.days_left) })
+              }
             />
           )}
         </>
@@ -105,6 +115,7 @@ type GroupProps = {
 };
 
 function ExpiringGroup({ title, rows, emptyText, dayLabel }: GroupProps) {
+  const t = useT();
   const router = useRouter();
   return (
     <section aria-label={title} className="flex flex-col gap-2">
@@ -117,13 +128,13 @@ function ExpiringGroup({ title, rows, emptyText, dayLabel }: GroupProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Mã</TableHead>
-              <TableHead>Tên</TableHead>
-              <TableHead>Loại</TableHead>
-              <TableHead>Căn cứ</TableHead>
-              <TableHead>Trạng thái</TableHead>
-              <TableHead>Ngày hết hiệu lực</TableHead>
-              <TableHead>Số ngày</TableHead>
+              <TableHead>{t("participants.code")}</TableHead>
+              <TableHead>{t("participants.name")}</TableHead>
+              <TableHead>{t("participants.type")}</TableHead>
+              <TableHead>{t("participants.basis")}</TableHead>
+              <TableHead>{t("common.status")}</TableHead>
+              <TableHead>{t("participants.validTo")}</TableHead>
+              <TableHead>{t("participants.daysColumn")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -135,8 +146,8 @@ function ExpiringGroup({ title, rows, emptyText, dayLabel }: GroupProps) {
                   </Link>
                 </TableCell>
                 <TableCell>{row.name}</TableCell>
-                <TableCell>{row.type}</TableCell>
-                <TableCell>{formatBasis(row.basis, row.basis_no)}</TableCell>
+                <TableCell>{t(`enums.participantType.${row.type}`)}</TableCell>
+                <TableCell>{formatBasis(t, row.basis, row.basis_no)}</TableCell>
                 <TableCell>
                   <ParticipantStatusBadge status={row.effective_status} />
                 </TableCell>

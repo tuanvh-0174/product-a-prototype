@@ -1,10 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { unauthenticated } from "@/lib/api/json-response";
+import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { carrySession, updateSession } from "@/lib/supabase/proxy-session";
 
 /**
  * A0 session gate (Next 16 `proxy.ts`, Node.js runtime), permissions.md §4 layer 1.
- * - No session: pages → 307 /login; /api/* → 401 { error: { code: "UNAUTHENTICATED" } }.
+ * - No session: pages → 307 /login; /api/* → 401 { error: { code: "UNAUTHENTICATED", message } },
+ *   the message in the locale cookie's language (validated by resolveLocale; default en).
  * - Signed in and opening /login → 307 /.
  * - Public: /login and /api/auth/login only.
  * Role checks (403) are not done here; every route handler runs requireRole.
@@ -22,7 +24,7 @@ export async function proxy(request: NextRequest) {
   }
   if (PUBLIC_PATHS.has(pathname)) return response;
   if (pathname === "/api" || pathname.startsWith("/api/")) {
-    return carrySession(response, unauthenticated());
+    return carrySession(response, unauthenticated(resolveLocale(request.cookies.get(LOCALE_COOKIE)?.value)));
   }
   return redirectTo(request, LOGIN_PATH, response);
 }

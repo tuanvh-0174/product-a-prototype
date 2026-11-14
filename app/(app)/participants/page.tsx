@@ -6,25 +6,27 @@ import { ParticipantList } from "@/components/participants/participant-list";
 import { buttonVariants } from "@/components/ui/button";
 import { loadPageRoles } from "@/lib/auth/load-me";
 import { ACCESS, hasAnyRole } from "@/lib/auth/role-menu";
+import { getT, pageMetadata } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Người tham gia — Product A" };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("nav.menu.participants");
 
-/** SCR-participant-list (/participants): ROLE-003/004/005/009; "Đăng ký mới" for ROLE-005 only (FR-202). */
+/** SCR-participant-list (/participants): ROLE-003/004/005/009; the register button for ROLE-005 only (FR-202). */
 export default async function ParticipantsPage() {
   const roles = await loadPageRoles();
   if (!roles) return null;
   if (!hasAnyRole(roles, ACCESS.participantsRead)) return <AccessDenied />;
+  const t = await getT();
 
   return (
     <section aria-labelledby="participants-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <h1 id="participants-title" className="text-lg font-semibold">
-          Người tham gia
+          {t("nav.menu.participants")}
         </h1>
         <MockBadge />
         {hasAnyRole(roles, ACCESS.participantsWrite) && (
           <Link href="/participants/new" className={buttonVariants({ className: "ml-auto" })}>
-            Đăng ký mới
+            {t("participants.newButton")}
           </Link>
         )}
       </div>

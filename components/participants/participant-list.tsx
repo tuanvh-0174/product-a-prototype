@@ -15,18 +15,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/use-api-query";
+import { useT } from "@/lib/i18n/i18n-provider";
 import type { ParticipantListItem } from "@/lib/participants/participant-record";
 import { PARTICIPANT_STATUSES, PARTICIPANT_TYPES } from "@/lib/participants/participant-rules";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
-
-const TYPE_OPTIONS = PARTICIPANT_TYPES.map((type) => ({ value: type, label: type }));
-const STATUS_OPTIONS = PARTICIPANT_STATUSES.map((status) => ({ value: status, label: status }));
 
 /**
  * SCR-participant-list R2/R3: type (E03) and effective-status (E04) filters, code / name search
  * with a short delay (E05), and the table (E06-E12). Data: GET /api/participants (no contact).
  */
 export function ParticipantList() {
+  const t = useT();
+  const typeOptions = PARTICIPANT_TYPES.map((type) => ({ value: type, label: t(`enums.participantType.${type}`) }));
+  const statusOptions = PARTICIPANT_STATUSES.map((status) => ({
+    value: status,
+    label: t(`enums.participantStatus.${status}`),
+  }));
   const router = useRouter();
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
@@ -50,29 +54,29 @@ export function ParticipantList() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="search" aria-label="Lọc người tham gia" className="flex flex-wrap items-end gap-3">
+      <div role="search" aria-label={t("participants.filterAria")} className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="filter-type">Loại</Label>
+          <Label htmlFor="filter-type">{t("participants.type")}</Label>
           <FilterSelect
             id="filter-type"
             value={type}
-            placeholder="Tất cả"
-            options={TYPE_OPTIONS}
+            placeholder={t("common.all")}
+            options={typeOptions}
             onChange={(event) => setType(event.target.value)}
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="filter-status">Trạng thái</Label>
+          <Label htmlFor="filter-status">{t("common.status")}</Label>
           <FilterSelect
             id="filter-status"
             value={status}
-            placeholder="Tất cả"
-            options={STATUS_OPTIONS}
+            placeholder={t("common.all")}
+            options={statusOptions}
             onChange={(event) => setStatus(event.target.value)}
           />
         </div>
         <div className="flex min-w-56 flex-1 flex-col gap-1.5">
-          <Label htmlFor="filter-q">Tìm mã / tên</Label>
+          <Label htmlFor="filter-q">{t("participants.searchLabel")}</Label>
           <Input
             id="filter-q"
             type="search"
@@ -87,12 +91,12 @@ export function ParticipantList() {
         loading={query.loading}
         error={query.error}
         isEmpty={rows.length === 0}
-        emptyText="Không có người tham gia phù hợp bộ lọc"
+        emptyText={t("participants.emptyFiltered")}
         onRetry={query.reload}
         emptyAction={
           hasFilter && (
             <Button variant="outline" size="sm" onClick={clearFilters}>
-              Xoá bộ lọc
+              {t("common.clearFilters")}
             </Button>
           )
         }
@@ -101,12 +105,12 @@ export function ParticipantList() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Mã</TableHead>
-              <TableHead>Tên</TableHead>
-              <TableHead>Loại</TableHead>
-              <TableHead>Căn cứ</TableHead>
-              <TableHead>Trạng thái</TableHead>
-              <TableHead>Hiệu lực từ – đến</TableHead>
+              <TableHead>{t("participants.code")}</TableHead>
+              <TableHead>{t("participants.name")}</TableHead>
+              <TableHead>{t("participants.type")}</TableHead>
+              <TableHead>{t("participants.basis")}</TableHead>
+              <TableHead>{t("common.status")}</TableHead>
+              <TableHead>{t("participants.validityRange")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -118,12 +122,12 @@ export function ParticipantList() {
                   </Link>
                 </TableCell>
                 <TableCell>{row.name}</TableCell>
-                <TableCell>{row.type}</TableCell>
-                <TableCell>{formatBasis(row.basis, row.basis_no)}</TableCell>
+                <TableCell>{t(`enums.participantType.${row.type}`)}</TableCell>
+                <TableCell>{formatBasis(t, row.basis, row.basis_no)}</TableCell>
                 <TableCell>
                   <ParticipantStatusBadge status={row.effective_status} />
                 </TableCell>
-                <TableCell>{formatValidity(row.valid_from, row.valid_to)}</TableCell>
+                <TableCell>{formatValidity(t, row.valid_from, row.valid_to)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

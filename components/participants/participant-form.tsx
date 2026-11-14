@@ -15,10 +15,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { callApi } from "@/lib/api/call-api";
+import { useApiErrorText } from "@/lib/api/use-api-error-text";
+import { useT } from "@/lib/i18n/i18n-provider";
 import type { ParticipantDetail } from "@/lib/participants/participant-record";
 import { BASIS_BY_TYPE, PARTICIPANT_TYPES, requiresBasisNoAndValidTo } from "@/lib/participants/participant-rules";
 
-const TYPE_OPTIONS = PARTICIPANT_TYPES.map((type) => ({ value: type, label: type }));
 const TEXTAREA_CLASS =
   "min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30";
 
@@ -33,6 +34,9 @@ type Props =
  * profile cannot change its end date (BR-009). Basis follows the type, never chosen (FR-302).
  */
 export function ParticipantForm(props: Props) {
+  const t = useT();
+  const errorText = useApiErrorText();
+  const typeOptions = PARTICIPANT_TYPES.map((type) => ({ value: type, label: t(`enums.participantType.${type}`) }));
   const router = useRouter();
   const participant = props.mode === "edit" ? props.participant : undefined;
   const [values, setValues] = useState(() => initialFormValues(participant));
@@ -51,12 +55,12 @@ export function ParticipantForm(props: Props) {
   }
 
   function blur(field: ParticipantFormField) {
-    setErrors((current) => ({ ...current, [field]: validateParticipantForm(values, participant)[field] }));
+    setErrors((current) => ({ ...current, [field]: validateParticipantForm(values, participant, t)[field] }));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = validateParticipantForm(values, participant);
+    const found = validateParticipantForm(values, participant, t);
     if (Object.values(found).some(Boolean)) {
       setErrors(found);
       return;
@@ -76,14 +80,14 @@ export function ParticipantForm(props: Props) {
     setSaving(false);
 
     if (result.ok) {
-      toast.success("Đã lưu");
+      toast.success(t("common.saved"));
       if (props.mode === "edit") props.onSaved();
       else router.push(`/participants/${result.data.id}`);
       return;
     }
-    if (result.code === "CODE_TAKEN") setErrors({ code: result.message });
-    else if (result.code === "EXPIRED_USE_REINSTATE") setErrors({ valid_to: result.message });
-    else setFormError(result.message);
+    if (result.code === "CODE_TAKEN") setErrors({ code: errorText(result) });
+    else if (result.code === "EXPIRED_USE_REINSTATE") setErrors({ valid_to: errorText(result) });
+    else setFormError(errorText(result));
   }
 
   const text = (field: ParticipantFormField, label: string, options: { required?: boolean; hint?: string; type?: string; disabled?: boolean } = {}) => (
@@ -104,53 +108,58 @@ export function ParticipantForm(props: Props) {
   return (
     <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 font-medium">Nhận dạng</legend>
+        <legend className="mb-2 font-medium">{t("participants.identity")}</legend>
         {participant ? (
           <p className="text-sm">
-            Loại: <strong>{participant.type}</strong> · Mã: <strong>{participant.code}</strong>
+            {t("participants.type")}: <strong>{t(`enums.participantType.${participant.type}`)}</strong> ·{" "}
+            {t("participants.code")}: <strong>{participant.code}</strong>
           </p>
         ) : (
           <>
-            <FormField id="p-type" label="Loại" required error={errors.type}>
+            <FormField id="p-type" label={t("participants.type")} required error={errors.type}>
               {(control) => (
                 <FilterSelect
                   {...control}
                   value={values.type}
-                  placeholder="Chọn loại"
-                  options={TYPE_OPTIONS}
+                  placeholder={t("participants.typePlaceholder")}
+                  options={typeOptions}
                   disabled={saving}
                   onChange={(event) => change("type", event.target.value)}
                 />
               )}
             </FormField>
-            {text("code", "Mã người tham gia", { required: true, hint: "Chữ và số, không sửa được sau khi lưu" })}
+            {text("code", t("participants.codeLabel"), { required: true, hint: t("participants.codeHint") })}
           </>
         )}
-        {text("name", "Tên", { required: true })}
+        {text("name", t("participants.name"), { required: true })}
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 font-medium">Tư cách</legend>
+        <legend className="mb-2 font-medium">{t("participants.qualification")}</legend>
         <p className="text-sm" aria-live="polite">
-          Căn cứ: <strong>{type ? BASIS_BY_TYPE[type] : "—"}</strong>
+          {t("participants.basis")}: <strong>{type ? t(`enums.participantBasis.${BASIS_BY_TYPE[type]}`) : "—"}</strong>
         </p>
-        {text("basis_no", "Số căn cứ", { required: licensed })}
-        {text("valid_from", "Ngày bắt đầu hiệu lực", { required: true, type: "date" })}
-        {text("valid_to", "Ngày hết hiệu lực", {
+        {text("basis_no", t("participants.basisNo"), { required: licensed })}
+        {text("valid_from", t("participants.validFrom"), { required: true, type: "date" })}
+        {text("valid_to", t("participants.validTo"), {
           required: licensed,
           type: "date",
           disabled: validToLocked,
-          hint: validToLocked ? "Hồ sơ đã hết hiệu lực, hãy dùng Cấp lại" : licensed ? undefined : "Để trống = không giới hạn",
+          hint: validToLocked
+            ? t("apiErrors.EXPIRED_USE_REINSTATE")
+            : licensed
+              ? undefined
+              : t("participants.validToHint"),
         })}
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 font-medium">Liên hệ</legend>
-        {text("contact", "Liên hệ")}
+        <legend className="mb-2 font-medium">{t("participants.contact")}</legend>
+        {text("contact", t("participants.contact"))}
       </fieldset>
 
       {participant && (
-        <FormField id="p-reason" label="Lý do" required error={errors.reason}>
+        <FormField id="p-reason" label={t("participants.reason")} required error={errors.reason}>
           {(control) => (
             <textarea
               {...control}
@@ -170,11 +179,11 @@ export function ParticipantForm(props: Props) {
       )}
       <div className="flex gap-2">
         <Button type="submit" disabled={saving} aria-busy={saving}>
-          {saving ? "Đang lưu…" : "Lưu"}
+          {saving ? t("common.saving") : t("common.save")}
         </Button>
         {props.mode === "edit" && (
           <Button type="button" variant="outline" disabled={saving} onClick={props.onCancel}>
-            Huỷ
+            {t("common.cancel")}
           </Button>
         )}
       </div>

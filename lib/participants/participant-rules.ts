@@ -1,3 +1,5 @@
+import { msg } from "@/lib/i18n/zod-issue-message";
+
 /**
  * F002 domain rules shared by the participant screens and the /api/participants routes:
  * value sets (DISC-001..003), basis by type (BR-001), required fields by type (BR-002),
@@ -32,9 +34,10 @@ export type ParticipantDateFields = {
   valid_to: string | null;
 };
 
+/** `message` is a schema message (`msg`): a catalog key that the caller translates. */
 export type FieldIssue = { field: keyof ParticipantDateFields; message: string };
 
-export const VALID_RANGE_MESSAGE = "Ngày hết hiệu lực phải sau ngày bắt đầu hiệu lực";
+export const VALID_RANGE_MESSAGE = msg("validation.validRange");
 
 /**
  * BR-002 checks that depend on the type: required fields, and valid_to after valid_from.
@@ -43,8 +46,8 @@ export const VALID_RANGE_MESSAGE = "Ngày hết hiệu lực phải sau ngày b�
 export function participantFieldIssues(type: ParticipantType, values: ParticipantDateFields): FieldIssue[] {
   const issues: FieldIssue[] = [];
   if (requiresBasisNoAndValidTo(type)) {
-    if (!values.basis_no) issues.push({ field: "basis_no", message: "Nhập số căn cứ" });
-    if (!values.valid_to) issues.push({ field: "valid_to", message: "Nhập ngày hết hiệu lực" });
+    if (!values.basis_no) issues.push({ field: "basis_no", message: msg("validation.basisNoRequired") });
+    if (!values.valid_to) issues.push({ field: "valid_to", message: msg("validation.validToRequired") });
   }
   if (values.valid_to && values.valid_to <= values.valid_from) {
     issues.push({ field: "valid_to", message: VALID_RANGE_MESSAGE });
@@ -69,11 +72,3 @@ export const ACTIONS_BY_STATUS: Record<ParticipantStatus, readonly StatusAction[
   一時停止: ["resume", "expire"],
   失効: ["reinstate"],
 };
-
-export const ACTION_LABELS: Record<StatusAction, string> = {
-  suspend: "Tạm đình chỉ",
-  resume: "Giải trừ",
-  expire: "Chấm dứt",
-  reinstate: "Cấp lại",
-};
-

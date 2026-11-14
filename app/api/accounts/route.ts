@@ -7,12 +7,11 @@ import { readJsonBody } from "@/lib/api/read-json-body";
 import { readQueryParams } from "@/lib/api/read-query-params";
 import { requireRole } from "@/lib/auth/require-role";
 import { ACCESS } from "@/lib/auth/role-menu";
+import { getT } from "@/lib/i18n/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin-client";
 import { accountListQuerySchema, createAccountSchema } from "@/lib/validation/account-schemas";
 
 type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
-
-const EMAIL_TAKEN_MESSAGE = "Email đã được sử dụng";
 
 /**
  * F001 A4 · GET /api/accounts?q=&role= — ROLE-007, ROLE-009 (BR-002).
@@ -24,7 +23,7 @@ const EMAIL_TAKEN_MESSAGE = "Email đã được sử dụng";
 export async function GET(request: Request) {
   const guard = await requireRole(ACCESS.accountsRead);
   if (!guard.ok) return guard.response;
-  const query = readQueryParams(request, accountListQuerySchema);
+  const query = await readQueryParams(request, accountListQuerySchema);
   if (!query.ok) return query.response;
 
   try {
@@ -36,10 +35,11 @@ export async function GET(request: Request) {
     const emails = await loadAccountEmails(guard.session.supabase);
     if ("error" in emails) return dbErrorResponse("accounts/list emails", emails.error);
 
+    const t = await getT();
     const term = query.data.q?.toLocaleLowerCase();
     const { role } = query.data;
     const accounts = data
-      .map((row) => toAccountSummary(row, emails.emails.get(row.id) ?? ""))
+      .map((row) => toAccountSummary(row, emails.emails.get(row.id) ?? "", t))
       .filter((account) => !role || account.roles.some((r) => r.code === role))
       .filter(
         (account) =>
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
       .insert({ id: userId, display_name: displayName, email });
     if (profileError) {
       await deleteOrphanUser(admin, userId);
-      if (mapDbError(profileError)?.code === "CONFLICT") return fail(409, "EMAIL_TAKEN", EMAIL_TAKEN_MESSAGE);
+      if (mapDbError(profileError)?.code === "CONFLICT") return fail(409, "EMAIL_TAKEN");
       return internalError("accounts/create profile", profileError);
     }
 
@@ -94,18 +94,20 @@ export async function POST(request: Request) {
 }
 
 /** Maps an Auth admin error; the password and raw Auth text are never echoed or logged. */
-function createUserFailure(error: AuthError) {
+async function createUserFailure(error: AuthError) {
   if (isAuthApiError(error)) {
     if (error.code === "email_exists" || error.code === "user_already_exists") {
-      return fail(409, "EMAIL_TAKEN", EMAIL_TAKEN_MESSAGE);
+      return fail(409, "EMAIL_TAKEN");
     }
     if (error.code === "weak_password") {
-      return fail(422, "VALIDATION_FAILED", "Mật khẩu chưa đủ mạnh, hãy chọn mật khẩu khác");
+      return fail(422, "VALIDATION_FAILED", { key: "apiDetails.weakPassword" });
     }
-    if (error.code === "email_address_invalid") return fail(422, "VALIDATION_FAILED", "Email không hợp lệ");
+    if (error.code === "email_address_invalid") {
+      return fail(422, "VALIDATION_FAILED", { key: "validation.emailInvalid" });
+    }
   }
   console.error("[accounts/create] Auth admin createUser failed:", error.name, error.code ?? "", error.status ?? "");
-  return fail(503, "AUTH_UNAVAILABLE", "Không tạo được tài khoản, hãy thử lại");
+  return fail(503, "AUTH_UNAVAILABLE", { key: "apiDetails.accountCreateFailed" });
 }
 
 /** A8 compensation. A failure here is logged with the id so the orphan can be removed by hand. */

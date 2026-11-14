@@ -5,7 +5,7 @@ export type SelectOption = { value: string; label: string };
 
 type FilterSelectProps = Omit<ComponentProps<"select">, "children"> & {
   options: readonly SelectOption[];
-  /** First option with value "" (e.g. "Tất cả" or "Chọn …"). */
+  /** First option with value "" (e.g. "All" or "Select …"). */
   placeholder?: string;
 };
 

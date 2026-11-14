@@ -12,17 +12,19 @@ import {
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import { useApiQuery } from "@/lib/api/use-api-query";
+import { useT } from "@/lib/i18n/i18n-provider";
 import type { ParticipantDetail } from "@/lib/participants/participant-record";
-import { ACTION_LABELS, ACTIONS_BY_STATUS, type StatusAction } from "@/lib/participants/participant-rules";
+import { ACTIONS_BY_STATUS, type StatusAction } from "@/lib/participants/participant-rules";
 
 type Props = { id: string; canWrite: boolean };
 
 /**
  * SCR-participant-detail in view / edit mode (GET /api/participants/{id}). Read-only roles
  * see no write control (FR-301); `contact` is shown only when the API returned it (DEC-001).
- * ROLE-005: Sửa (A4) and the status buttons valid for the effective status (DEC-002, A5).
+ * ROLE-005: Edit (A4) and the status buttons valid for the effective status (DEC-002, A5).
  */
 export function ParticipantDetailView({ id, canWrite }: Props) {
+  const t = useT();
   const query = useApiQuery<ParticipantDetail>(`/api/participants/${id}`);
   const [editing, setEditing] = useState(false);
   const [action, setAction] = useState<StatusAction | null>(null);
@@ -69,19 +71,27 @@ export function ParticipantDetailView({ id, canWrite }: Props) {
       ) : (
         <>
           <dl className="grid max-w-2xl gap-x-4 gap-y-2 text-sm sm:grid-cols-[12rem_1fr]">
-            <Item label="Loại" value={participant.type} />
-            <Item label="Căn cứ" value={formatBasis(participant.basis, participant.basis_no)} />
-            <Item label="Hiệu lực" value={formatValidity(participant.valid_from, participant.valid_to)} />
-            {notYetValid && <Item label="Ghi chú" value={`Có hiệu lực từ ${participant.valid_from}`} />}
-            <Item label="Trạng thái đã lưu" value={participant.status} />
-            <Item label="Ngày tham chiếu" value={participant.reference_date ?? "—"} />
-            {"contact" in participant && <Item label="Liên hệ" value={participant.contact ?? "—"} />}
-            <Item label="Lý do gần nhất" value={participant.last_reason ?? "—"} />
+            <Item label={t("participants.type")} value={t(`enums.participantType.${participant.type}`)} />
+            <Item label={t("participants.basis")} value={formatBasis(t, participant.basis, participant.basis_no)} />
+            <Item
+              label={t("participants.validity")}
+              value={formatValidity(t, participant.valid_from, participant.valid_to)}
+            />
+            {notYetValid && (
+              <Item
+                label={t("participants.note")}
+                value={t("participants.validFromNote", { date: participant.valid_from })}
+              />
+            )}
+            <Item label={t("participants.storedStatus")} value={t(`enums.participantStatus.${participant.status}`)} />
+            <Item label={t("participants.referenceDate")} value={participant.reference_date ?? "—"} />
+            {"contact" in participant && <Item label={t("participants.contact")} value={participant.contact ?? "—"} />}
+            <Item label={t("participants.lastReason")} value={participant.last_reason ?? "—"} />
           </dl>
           {canWrite && (
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => setEditing(true)}>
-                Sửa
+                {t("participants.edit")}
               </Button>
               {actions.map((candidate) => (
                 <Button
@@ -89,7 +99,7 @@ export function ParticipantDetailView({ id, canWrite }: Props) {
                   variant={candidate === "expire" ? "destructive" : "secondary"}
                   onClick={() => setAction(candidate)}
                 >
-                  {ACTION_LABELS[candidate]}
+                  {t(`participants.actions.${candidate}`)}
                 </Button>
               ))}
             </div>
