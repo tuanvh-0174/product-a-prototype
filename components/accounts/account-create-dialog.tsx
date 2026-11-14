@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { callApi } from "@/lib/api/call-api";
-import { useApiErrorText } from "@/lib/api/use-api-error-text";
+import { useErrorText, type ErrorRef } from "@/lib/api/use-error-text";
 import { useT } from "@/lib/i18n/i18n-provider";
-import { translateIssue } from "@/lib/i18n/zod-issue-message";
+import { issueMessage } from "@/lib/i18n/zod-issue-message";
 import { createAccountSchema, type CreateAccountInput } from "@/lib/validation/account-schemas";
 
 type Field = keyof CreateAccountInput;
-type FieldErrors = Partial<Record<Field, string>>;
+type FieldErrors = Partial<Record<Field, ErrorRef>>;
 
 const EMPTY: CreateAccountInput = { email: "", displayName: "", password: "" };
 
@@ -24,12 +24,12 @@ const EMPTY: CreateAccountInput = { email: "", displayName: "", password: "" };
  */
 export function AccountCreateDialog() {
   const t = useT();
-  const errorText = useApiErrorText();
+  const errorText = useErrorText();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<CreateAccountInput>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<ErrorRef | null>(null);
   const [saving, setSaving] = useState(false);
 
   function change(field: Field, value: string) {
@@ -55,7 +55,7 @@ export function AccountCreateDialog() {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const field = issue.path[0] as Field;
-        next[field] ??= translateIssue(t, issue);
+        next[field] ??= issueMessage(issue);
       }
       setErrors(next);
       return;
@@ -68,8 +68,8 @@ export function AccountCreateDialog() {
       return;
     }
     setSaving(false);
-    if (result.code === "EMAIL_TAKEN") setErrors({ email: errorText(result) });
-    else setFormError(errorText(result));
+    if (result.code === "EMAIL_TAKEN") setErrors({ email: result });
+    else setFormError(result);
   }
 
   return (
@@ -80,7 +80,7 @@ export function AccountCreateDialog() {
           <DialogTitle>{t("accounts.createButton")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <FormField id="new-email" label={t("auth.email")} required error={errors.email}>
+          <FormField id="new-email" label={t("auth.email")} required error={errorText(errors.email)}>
             {(field) => (
               <Input
                 {...field}
@@ -91,7 +91,7 @@ export function AccountCreateDialog() {
               />
             )}
           </FormField>
-          <FormField id="new-display-name" label={t("accounts.displayName")} required error={errors.displayName}>
+          <FormField id="new-display-name" label={t("accounts.displayName")} required error={errorText(errors.displayName)}>
             {(field) => (
               <Input
                 {...field}
@@ -100,7 +100,7 @@ export function AccountCreateDialog() {
               />
             )}
           </FormField>
-          <FormField id="new-password" label={t("accounts.initialPassword")} required error={errors.password}>
+          <FormField id="new-password" label={t("accounts.initialPassword")} required error={errorText(errors.password)}>
             {(field) => (
               <Input
                 {...field}
@@ -113,7 +113,7 @@ export function AccountCreateDialog() {
           </FormField>
           {formError && (
             <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {formError}
+              {errorText(formError)}
             </p>
           )}
           <DialogFooter>

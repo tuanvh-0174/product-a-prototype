@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { callApi, type ApiResult } from "./call-api";
-import { useApiErrorText } from "./use-api-error-text";
+import { useErrorText } from "./use-error-text";
 
 type Loaded<T> = { key: string; result: ApiResult<T>; lastData: T | null };
 
@@ -14,7 +14,7 @@ export type ApiQuery<T> = {
    * detail screen does not flash empty after a save. Lists hide it while `loading`.
    */
   data: T | null;
-  /** Error message of the response for the current url, if it failed. */
+  /** Error of the response for the current url, if it failed. */
   error: string | null;
   /** HTTP status of that failed response (404 → no retry button), else null. */
   errorStatus: number | null;
@@ -29,7 +29,7 @@ export type ApiQuery<T> = {
  * synchronously inside the effect.
  */
 export function useApiQuery<T>(url: string): ApiQuery<T> {
-  const errorText = useApiErrorText();
+  const errorText = useErrorText();
   const [reloadCount, setReloadCount] = useState(0);
   const [loaded, setLoaded] = useState<Loaded<T> | null>(null);
   const key = `${reloadCount}:${url}`;

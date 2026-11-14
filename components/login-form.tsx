@@ -4,21 +4,22 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { readApiErrorMessage } from "@/lib/api/read-api-error-message";
+import { parseApiFailure, readLocaleCookie } from "@/lib/api/call-api";
+import { useErrorText, type ErrorRef } from "@/lib/api/use-error-text";
 import { useT } from "@/lib/i18n/i18n-provider";
-import type { Translate } from "@/lib/i18n/translate";
-import { translateIssue } from "@/lib/i18n/zod-issue-message";
+import { issueMessage } from "@/lib/i18n/zod-issue-message";
 import { loginSchema, type LoginInput } from "@/lib/validation/login-schema";
 
 type Field = keyof LoginInput;
-type FieldErrors = Partial<Record<Field, string>>;
+type FieldErrors = Partial<Record<Field, ErrorRef>>;
 
 /** SCR-Login form: E01 email, E02 password, E03 submit, E04 error alert. */
 export function LoginForm() {
   const t = useT();
+  const errorText = useErrorText();
   const [values, setValues] = useState<LoginInput>({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<ErrorRef | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const alertRef = useRef<HTMLParagraphElement>(null);
 
@@ -37,7 +38,7 @@ export function LoginForm() {
     if (!values.email.trim()) return; // "required" is reported on submit only
     const result = loginSchema.shape.email.safeParse(values.email);
     if (!result.success) {
-      setFieldErrors((current) => ({ ...current, email: translateIssue(t, result.error.issues[0]) }));
+      setFieldErrors((current) => ({ ...current, email: issueMessage(result.error.issues[0]) }));
     }
   }
 
@@ -45,20 +46,20 @@ export function LoginForm() {
     event.preventDefault();
     const parsed = loginSchema.safeParse(values);
     if (!parsed.success) {
-      setFieldErrors(firstIssuePerField(parsed.error.issues, t));
+      setFieldErrors(firstIssuePerField(parsed.error.issues));
       return;
     }
 
     setSubmitting(true);
     setFormError(null);
-    const errorMessage = await postLogin(parsed.data, t);
-    if (errorMessage === null) {
+    const failure = await postLogin(parsed.data);
+    if (failure === null) {
       // Full navigation so the home page renders with the new session cookie.
       window.location.replace("/");
       return;
     }
     setSubmitting(false);
-    setFormError(errorMessage);
+    setFormError(failure);
   }
 
   return (
@@ -70,7 +71,7 @@ export function LoginForm() {
         autoComplete="email"
         autoFocus
         value={values.email}
-        error={fieldErrors.email}
+        error={errorText(fieldErrors.email)}
         onChange={change}
         onBlur={checkEmailFormat}
       />
@@ -80,7 +81,7 @@ export function LoginForm() {
         type="password"
         autoComplete="current-password"
         value={values.password}
-        error={fieldErrors.password}
+        error={errorText(fieldErrors.password)}
         onChange={change}
       />
       {formError && (
@@ -90,7 +91,7 @@ export function LoginForm() {
           tabIndex={-1}
           className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive outline-none"
         >
-          {formError}
+          {errorText(formError)}
         </p>
       )}
       <Button type="submit" disabled={submitting} aria-busy={submitting}>
@@ -134,19 +135,25 @@ function FormField({ field, label, error, onChange, ...inputProps }: FormFieldPr
   );
 }
 
-function firstIssuePerField(issues: { path: PropertyKey[]; message: string }[], t: Translate): FieldErrors {
+function firstIssuePerField(issues: { path: PropertyKey[]; message: string }[]): FieldErrors {
   const errors: FieldErrors = {};
   for (const issue of issues) {
     const field = issue.path[0];
     if ((field === "email" || field === "password") && !errors[field]) {
-      errors[field] = translateIssue(t, issue);
+      errors[field] = issueMessage(issue);
     }
   }
   return errors;
 }
 
-/** Returns null on success, otherwise the message to show in E04. */
-async function postLogin(input: LoginInput, t: Translate): Promise<string | null> {
+const UNAVAILABLE: ErrorRef = { key: "apiErrors.AUTH_UNAVAILABLE" };
+
+/**
+ * Returns null on success, otherwise what E04 shows. Plain fetch, not `callApi`: a wrong
+ * password is a 401, which `callApi` would answer by reloading /login.
+ */
+async function postLogin(input: LoginInput): Promise<ErrorRef | null> {
+  const locale = readLocaleCookie();
   try {
     const response = await fetch("/api/auth/login", {
       method: "POST",
@@ -155,8 +162,9 @@ async function postLogin(input: LoginInput, t: Translate): Promise<string | null
     });
     if (response.ok) return null;
     const body: unknown = await response.json().catch(() => null);
-    return readApiErrorMessage(body) ?? t("apiErrors.AUTH_UNAVAILABLE");
+    const failure = parseApiFailure(response.status, body, locale);
+    return failure.message ? failure : UNAVAILABLE;
   } catch {
-    return t("apiErrors.AUTH_UNAVAILABLE");
+    return UNAVAILABLE;
   }
 }

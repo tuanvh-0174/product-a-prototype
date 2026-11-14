@@ -9,9 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/use-api-query";
+import { useErrorText, type ErrorRef } from "@/lib/api/use-error-text";
 import { formatNumber } from "@/lib/i18n/format";
 import { useLocale, useT } from "@/lib/i18n/i18n-provider";
-import { translateIssue } from "@/lib/i18n/zod-issue-message";
+import { issueMessage } from "@/lib/i18n/zod-issue-message";
 import type { ExpiringItem, ExpiringResult } from "@/lib/participants/participant-record";
 import { EXPIRY_DAYS_DEFAULT, expiringQuerySchema } from "@/lib/validation/participant-schemas";
 
@@ -23,10 +24,11 @@ import { EXPIRY_DAYS_DEFAULT, expiringQuerySchema } from "@/lib/validation/parti
  */
 export function ExpiringList() {
   const t = useT();
+  const errorText = useErrorText();
   const locale = useLocale();
   const [daysInput, setDaysInput] = useState(String(EXPIRY_DAYS_DEFAULT));
   const [days, setDays] = useState(EXPIRY_DAYS_DEFAULT);
-  const [daysError, setDaysError] = useState<string | undefined>();
+  const [daysError, setDaysError] = useState<ErrorRef | undefined>();
   const [includeExpired, setIncludeExpired] = useState(false);
   const query = useApiQuery<ExpiringResult>(
     `/api/participants/expiring?days=${days}&includeExpired=${includeExpired}`,
@@ -36,7 +38,7 @@ export function ExpiringList() {
   function applyDays() {
     const parsed = expiringQuerySchema.shape.days.safeParse(daysInput.trim());
     if (!parsed.success) {
-      setDaysError(translateIssue(t, parsed.error.issues[0]));
+      setDaysError(issueMessage(parsed.error.issues[0]));
       return;
     }
     setDaysError(undefined);
@@ -68,7 +70,7 @@ export function ExpiringList() {
       </div>
       {daysError && (
         <p id="expiry-days-error" role="alert" className="text-sm text-destructive">
-          {daysError}
+          {errorText(daysError)}
         </p>
       )}
 

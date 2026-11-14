@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { callApi } from "@/lib/api/call-api";
-import { useApiErrorText } from "@/lib/api/use-api-error-text";
+import { useErrorText, type ErrorRef } from "@/lib/api/use-error-text";
 import { useT } from "@/lib/i18n/i18n-provider";
 import type { ParticipantDetail } from "@/lib/participants/participant-record";
 import { BASIS_BY_TYPE, PARTICIPANT_TYPES, requiresBasisNoAndValidTo } from "@/lib/participants/participant-rules";
@@ -35,13 +35,13 @@ type Props =
  */
 export function ParticipantForm(props: Props) {
   const t = useT();
-  const errorText = useApiErrorText();
+  const errorText = useErrorText();
   const typeOptions = PARTICIPANT_TYPES.map((type) => ({ value: type, label: t(`enums.participantType.${type}`) }));
   const router = useRouter();
   const participant = props.mode === "edit" ? props.participant : undefined;
   const [values, setValues] = useState(() => initialFormValues(participant));
   const [errors, setErrors] = useState<ParticipantFormErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<ErrorRef | null>(null);
   const [saving, setSaving] = useState(false);
 
   const type = participant?.type ?? (isParticipantType(values.type) ? values.type : null);
@@ -55,12 +55,12 @@ export function ParticipantForm(props: Props) {
   }
 
   function blur(field: ParticipantFormField) {
-    setErrors((current) => ({ ...current, [field]: validateParticipantForm(values, participant, t)[field] }));
+    setErrors((current) => ({ ...current, [field]: validateParticipantForm(values, participant)[field] }));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = validateParticipantForm(values, participant, t);
+    const found = validateParticipantForm(values, participant);
     if (Object.values(found).some(Boolean)) {
       setErrors(found);
       return;
@@ -85,13 +85,13 @@ export function ParticipantForm(props: Props) {
       else router.push(`/participants/${result.data.id}`);
       return;
     }
-    if (result.code === "CODE_TAKEN") setErrors({ code: errorText(result) });
-    else if (result.code === "EXPIRED_USE_REINSTATE") setErrors({ valid_to: errorText(result) });
-    else setFormError(errorText(result));
+    if (result.code === "CODE_TAKEN") setErrors({ code: result });
+    else if (result.code === "EXPIRED_USE_REINSTATE") setErrors({ valid_to: result });
+    else setFormError(result);
   }
 
   const text = (field: ParticipantFormField, label: string, options: { required?: boolean; hint?: string; type?: string; disabled?: boolean } = {}) => (
-    <FormField id={`p-${field}`} label={label} required={options.required} hint={options.hint} error={errors[field]}>
+    <FormField id={`p-${field}`} label={label} required={options.required} hint={options.hint} error={errorText(errors[field])}>
       {(control) => (
         <Input
           {...control}
@@ -116,7 +116,7 @@ export function ParticipantForm(props: Props) {
           </p>
         ) : (
           <>
-            <FormField id="p-type" label={t("participants.type")} required error={errors.type}>
+            <FormField id="p-type" label={t("participants.type")} required error={errorText(errors.type)}>
               {(control) => (
                 <FilterSelect
                   {...control}
@@ -159,7 +159,7 @@ export function ParticipantForm(props: Props) {
       </fieldset>
 
       {participant && (
-        <FormField id="p-reason" label={t("participants.reason")} required error={errors.reason}>
+        <FormField id="p-reason" label={t("participants.reason")} required error={errorText(errors.reason)}>
           {(control) => (
             <textarea
               {...control}
@@ -174,7 +174,7 @@ export function ParticipantForm(props: Props) {
 
       {formError && (
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {formError}
+          {errorText(formError)}
         </p>
       )}
       <div className="flex gap-2">

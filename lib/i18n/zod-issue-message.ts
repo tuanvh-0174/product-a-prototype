@@ -1,4 +1,4 @@
-import type { Translate, TranslateParams } from "./translate";
+import type { TranslateParams } from "./translate";
 import type { MessageKey } from "./types";
 
 /**
@@ -34,15 +34,7 @@ export function decodeMessage(text: string): MessageRef {
   return { key, params: Object.fromEntries(new URLSearchParams(query)) };
 }
 
+/** The message of a zod issue (or anything built by `msg`) as a ref; forms keep it and translate at render. */
 export function issueMessage(issue: { message: string }): MessageRef {
   return decodeMessage(issue.message);
-}
-
-export function translateRef(t: Translate, ref: MessageRef): string {
-  return t(ref.key, ref.params);
-}
-
-/** Text of a zod issue (or any message built by `msg`) in the locale of `t`. */
-export function translateIssue(t: Translate, issue: { message: string }): string {
-  return translateRef(t, issueMessage(issue));
 }

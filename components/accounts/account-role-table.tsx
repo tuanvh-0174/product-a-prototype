@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { AccountDetail, AccountRole } from "@/lib/accounts/account-record";
 import { callApi } from "@/lib/api/call-api";
-import { useApiErrorText } from "@/lib/api/use-api-error-text";
+import { useErrorText, type ErrorRef } from "@/lib/api/use-error-text";
 import { ROLE_CODES } from "@/lib/auth/role-menu";
 import { useT } from "@/lib/i18n/i18n-provider";
 
@@ -22,10 +22,10 @@ type Props = { account: AccountDetail; onChanged: () => void };
  */
 export function AccountRoleTable({ account, onChanged }: Props) {
   const t = useT();
-  const errorText = useApiErrorText();
+  const errorText = useErrorText();
   const roleOptions = ROLE_CODES.map((code) => ({ value: code, label: `${code} ${t(`roles.${code}`)}` }));
   const [pending, setPending] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<ErrorRef | null>(null);
   const [newRole, setNewRole] = useState("");
   const locked = account.isSelf || pending !== null;
 
@@ -35,7 +35,7 @@ export function AccountRoleTable({ account, onChanged }: Props) {
     const result = await callApi(path, { method, body });
     setPending(null);
     if (!result.ok) {
-      setMessage(errorText(result));
+      setMessage(result);
       return false;
     }
     toast.success(t("common.saved"));
@@ -51,7 +51,7 @@ export function AccountRoleTable({ account, onChanged }: Props) {
   async function grant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!newRole) {
-      setMessage(t("accounts.pickRole"));
+      setMessage({ key: "accounts.pickRole" });
       return;
     }
     if (await run("grant", `/api/accounts/${account.id}/roles`, "POST", { roleCode: newRole })) setNewRole("");
@@ -69,7 +69,7 @@ export function AccountRoleTable({ account, onChanged }: Props) {
       )}
       {message && (
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {message}
+          {errorText(message)}
         </p>
       )}
 

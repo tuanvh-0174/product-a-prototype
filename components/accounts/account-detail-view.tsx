@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AccountDetail } from "@/lib/accounts/account-record";
 import { callApi } from "@/lib/api/call-api";
-import { useApiErrorText } from "@/lib/api/use-api-error-text";
+import { useErrorText, type ErrorRef } from "@/lib/api/use-error-text";
 import { useApiQuery } from "@/lib/api/use-api-query";
 import { useT } from "@/lib/i18n/i18n-provider";
-import { translateIssue } from "@/lib/i18n/zod-issue-message";
+import { issueMessage } from "@/lib/i18n/zod-issue-message";
 import { updateAccountSchema } from "@/lib/validation/account-schemas";
 
 /**
@@ -62,9 +62,9 @@ export function AccountDetailView({ id }: { id: string }) {
 
 function DisplayNameForm({ account, onSaved }: { account: AccountDetail; onSaved: () => void }) {
   const t = useT();
-  const errorText = useApiErrorText();
+  const errorText = useErrorText();
   const [name, setName] = useState(account.displayName);
-  const [error, setError] = useState<string | undefined>();
+  const [error, setError] = useState<ErrorRef | undefined>();
   const [saving, setSaving] = useState(false);
   const changed = name.trim() !== account.displayName;
 
@@ -72,14 +72,14 @@ function DisplayNameForm({ account, onSaved }: { account: AccountDetail; onSaved
     event.preventDefault();
     const parsed = updateAccountSchema.safeParse({ displayName: name });
     if (!parsed.success) {
-      setError(translateIssue(t, parsed.error.issues[0]));
+      setError(issueMessage(parsed.error.issues[0]));
       return;
     }
     setSaving(true);
     const result = await callApi(`/api/accounts/${account.id}`, { method: "PATCH", body: parsed.data });
     setSaving(false);
     if (!result.ok) {
-      setError(errorText(result));
+      setError(result);
       return;
     }
     toast.success(t("common.saved"));
@@ -88,7 +88,7 @@ function DisplayNameForm({ account, onSaved }: { account: AccountDetail; onSaved
 
   return (
     <form onSubmit={submit} noValidate className="flex max-w-md flex-col gap-2">
-      <FormField id="display-name" label={t("accounts.displayName")} required error={error}>
+      <FormField id="display-name" label={t("accounts.displayName")} required error={errorText(error)}>
         {(field) => (
           <Input
             {...field}

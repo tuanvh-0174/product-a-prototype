@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { callApi } from "@/lib/api/call-api";
-import { useApiErrorText } from "@/lib/api/use-api-error-text";
+import { useErrorText, type ErrorRef } from "@/lib/api/use-error-text";
 import { useT } from "@/lib/i18n/i18n-provider";
 import type { ParticipantDetail } from "@/lib/participants/participant-record";
 import { ACTION_TARGET, type StatusAction } from "@/lib/participants/participant-rules";
@@ -27,10 +27,10 @@ type Props = {
  */
 export function ParticipantStatusDialog({ participant, action, onClose, onDone }: Props) {
   const t = useT();
-  const errorText = useApiErrorText();
+  const errorText = useErrorText();
   const [reason, setReason] = useState("");
   const [validTo, setValidTo] = useState("");
-  const [errors, setErrors] = useState<{ reason?: string; valid_to?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ reason?: ErrorRef; valid_to?: ErrorRef; form?: ErrorRef }>({});
   const [saving, setSaving] = useState(false);
 
   function close() {
@@ -45,9 +45,9 @@ export function ParticipantStatusDialog({ participant, action, onClose, onDone }
     event.preventDefault();
     if (!action) return;
     const found: typeof errors = {};
-    if (!reason.trim()) found.reason = t("validation.reasonRequired");
+    if (!reason.trim()) found.reason = { key: "validation.reasonRequired" };
     if (action === "reinstate" && (!validTo || (participant.reference_date && validTo <= participant.reference_date))) {
-      found.valid_to = t("validation.newValidToAfterReference");
+      found.valid_to = { key: "validation.newValidToAfterReference" };
     }
     if (found.reason || found.valid_to) {
       setErrors(found);
@@ -66,7 +66,7 @@ export function ParticipantStatusDialog({ participant, action, onClose, onDone }
     });
     setSaving(false);
     if (!result.ok) {
-      setErrors({ form: errorText(result) });
+      setErrors({ form: result });
       return;
     }
     toast.success(t("common.saved"));
@@ -90,13 +90,13 @@ export function ParticipantStatusDialog({ participant, action, onClose, onDone }
               </DialogDescription>
             </DialogHeader>
             {action === "reinstate" && (
-              <FormField id="status-valid-to" label={t("participants.newValidTo")} required error={errors.valid_to}>
+              <FormField id="status-valid-to" label={t("participants.newValidTo")} required error={errorText(errors.valid_to)}>
                 {(control) => (
                   <Input {...control} type="date" value={validTo} onChange={(event) => setValidTo(event.target.value)} />
                 )}
               </FormField>
             )}
-            <FormField id="status-reason" label={t("participants.reason")} required error={errors.reason}>
+            <FormField id="status-reason" label={t("participants.reason")} required error={errorText(errors.reason)}>
               {(control) => (
                 <textarea
                   {...control}
@@ -108,7 +108,7 @@ export function ParticipantStatusDialog({ participant, action, onClose, onDone }
             </FormField>
             {errors.form && (
               <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {errors.form}
+                {errorText(errors.form)}
               </p>
             )}
             <DialogFooter>
