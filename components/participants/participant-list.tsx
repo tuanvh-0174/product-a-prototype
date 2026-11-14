@@ -117,7 +117,10 @@ export function ParticipantList() {
             {rows.map((row) => (
               <TableRow key={row.id} className="cursor-pointer" onClick={() => router.push(`/participants/${row.id}`)}>
                 <TableCell>
-                  <Link href={`/participants/${row.id}`} className="font-medium underline-offset-4 hover:underline">
+                  <Link
+                    href={`/participants/${row.id}`}
+                    className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
                     {row.code}
                   </Link>
                 </TableCell>

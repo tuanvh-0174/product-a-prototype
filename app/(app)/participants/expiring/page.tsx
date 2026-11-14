@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AccessDenied } from "@/components/access-denied";
-import { MockBadge } from "@/components/mock-badge";
 import { ExpiringList } from "@/components/participants/expiring-list";
 import { loadPageRoles } from "@/lib/auth/load-me";
 import { ACCESS, hasAnyRole } from "@/lib/auth/role-menu";
@@ -21,7 +20,6 @@ export default async function ExpiringParticipantsPage() {
         <h1 id="expiring-title" className="text-lg font-semibold">
           {t("nav.menu.expiring")}
         </h1>
-        <MockBadge />
       </div>
       <ExpiringList />
     </section>

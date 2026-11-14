@@ -543,13 +543,18 @@ function SidebarMenuButton({
     }
   }
 
+  // Local edit: the tooltip only shows in desktop icon mode. Elsewhere it is disabled, not just
+  // hidden: a hidden tooltip still opens on keyboard focus and swallows the first Esc, so the
+  // mobile sheet needed two presses to close.
+  const tooltipOff = state !== "collapsed" || isMobile
+
   return (
-    <Tooltip>
+    <Tooltip disabled={tooltipOff}>
       {comp}
       <TooltipContent
         side="right"
         align="center"
-        hidden={state !== "collapsed" || isMobile}
+        hidden={tooltipOff}
         {...tooltip}
       />
     </Tooltip>

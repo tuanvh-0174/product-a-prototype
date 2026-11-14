@@ -72,7 +72,9 @@
   --warning: oklch(0.473 0.137 46.201);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.511 0.262 276.966);
+  /* Focus ring: every control draws it at 50% alpha (`ring-ring/50`, `outline-ring/50`), so the token
+     is dark enough to stay >=3:1 at that alpha on background/card/popover/sidebar/muted (indigo-950 hue, L 0.22). */
+  --ring: oklch(0.22 0.09 281.288);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -110,7 +112,8 @@
   --warning: oklch(0.879 0.169 91.605);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.673 0.182 276.935);
+  /* indigo-200: >=3.6:1 at 50% alpha on the dark surfaces (indigo-400 was 2.38:1). */
+  --ring: oklch(0.87 0.065 274.039);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

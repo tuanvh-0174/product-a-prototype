@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccessDenied } from "@/components/access-denied";
-import { MockBadge } from "@/components/mock-badge";
 import { ParticipantList } from "@/components/participants/participant-list";
 import { buttonVariants } from "@/components/ui/button";
 import { loadPageRoles } from "@/lib/auth/load-me";
@@ -23,7 +22,6 @@ export default async function ParticipantsPage() {
         <h1 id="participants-title" className="text-lg font-semibold">
           {t("nav.menu.participants")}
         </h1>
-        <MockBadge />
         {hasAnyRole(roles, ACCESS.participantsWrite) && (
           <Link href="/participants/new" className={buttonVariants({ className: "ml-auto" })}>
             {t("participants.newButton")}

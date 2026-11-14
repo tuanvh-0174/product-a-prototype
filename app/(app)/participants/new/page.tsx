@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AccessDenied } from "@/components/access-denied";
-import { MockBadge } from "@/components/mock-badge";
 import { ParticipantForm } from "@/components/participants/participant-form";
 import { loadPageRoles } from "@/lib/auth/load-me";
 import { ACCESS, hasAnyRole } from "@/lib/auth/role-menu";
@@ -25,7 +24,6 @@ export default async function NewParticipantPage() {
         <h1 id="new-participant-title" className="text-lg font-semibold">
           {t("participants.newTitle")}
         </h1>
-        <MockBadge />
       </div>
       <ParticipantForm mode="create" />
     </section>

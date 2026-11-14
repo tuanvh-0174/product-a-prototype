@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOutIcon } from "lucide-react";
+import { avatarInitials } from "@/components/app-shell/avatar-initials";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,18 +17,10 @@ import { useLogout } from "@/components/use-logout";
 import type { Me } from "@/lib/auth/load-me";
 import { useT } from "@/lib/i18n/i18n-provider";
 
-/** First letter of the first and the last word ("Jane Q Doe" → "JD"); one letter for a single word. */
-function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const first = Array.from(words[0] ?? "")[0] ?? "";
-  const last = words.length > 1 ? (Array.from(words[words.length - 1])[0] ?? "") : "";
-  return `${first}${last}`.toUpperCase();
-}
-
 function Avatar({ name }: { name: string }) {
   return (
     <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
-      {initialsOf(name)}
+      {avatarInitials(name)}
     </span>
   );
 }
