@@ -9,8 +9,9 @@ type DetailLookup =
 
 /**
  * Reads one participant (with effective status and D) under the caller's RLS.
- * `contact` is read from the table only when `includeContact` is set (DEC-001: ROLE-005 /
- * ROLE-009); otherwise the key is absent from the result. `participant: null` = not found.
+ * `contact` is read (via the participant_contact RPC) only when `includeContact` is set
+ * (DEC-001: ROLE-005 / ROLE-009); otherwise the key is absent from the result.
+ * `participant: null` = not found.
  * Database errors are returned, not thrown, so callers map them with dbErrorResponse.
  */
 export async function loadParticipantDetail(
@@ -25,13 +26,10 @@ export async function loadParticipantDetail(
   const participant = data as ParticipantDetail;
   if (!includeContact) return { ok: true, participant };
 
-  const { data: contactRow, error: contactError } = await supabase
-    .from("participants")
-    .select("contact")
-    .eq("id", id)
-    .maybeSingle();
+  // The column is closed to clients (migration 0012); the RPC re-checks ROLE-005/009 (42501).
+  const { data: contact, error: contactError } = await supabase.rpc("participant_contact", { p_id: id });
   if (contactError) return { ok: false, error: contactError };
-  return { ok: true, participant: { ...participant, contact: contactRow?.contact ?? null } };
+  return { ok: true, participant: { ...participant, contact: typeof contact === "string" ? contact : null } };
 }
 
 /** FR-403 pre-check: same instant, whatever the timestamp formatting. The UPDATE re-checks exactly. */
