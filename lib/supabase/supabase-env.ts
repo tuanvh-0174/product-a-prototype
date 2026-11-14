@@ -1,6 +1,7 @@
 /**
- * Public Supabase settings (URL + anon key), read lazily at request time so
- * `next build` succeeds without them. RLS applies to every client built from
+ * Public Supabase settings (URL + anon key), read lazily so `next build`
+ * succeeds without them. Next inlines NEXT_PUBLIC_* values present at build
+ * time (server bundles too), so rebuild after changing them. RLS applies to every client built from
  * these values. The service-role key is never read here.
  */
 export type SupabasePublicEnv = { url: string; anonKey: string };

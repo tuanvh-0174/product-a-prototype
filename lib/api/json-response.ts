@@ -25,10 +25,7 @@ export function unauthenticated(): NextResponse<ApiErrorBody> {
  * only; the client gets a generic message.
  */
 export function internalError(context: string, err: unknown): NextResponse<ApiErrorBody> {
-  if (err instanceof SupabaseConfigError) {
-    console.error(`[${context}] ${err.message}`);
-    return fail(500, "CONFIG_ERROR", "Máy chủ chưa được cấu hình kết nối Supabase");
-  }
-  console.error(`[${context}] unexpected error`, err);
+  if (err instanceof SupabaseConfigError) console.error(`[${context}] ${err.message}`);
+  else console.error(`[${context}] unexpected error`, err);
   return fail(500, "INTERNAL_ERROR", "Có lỗi xảy ra, hãy thử lại");
 }

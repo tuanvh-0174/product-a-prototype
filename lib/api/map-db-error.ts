@@ -6,8 +6,10 @@ import { fail, internalError, UNAUTHENTICATED_MESSAGE, type ApiErrorBody } from 
  *
  * Convention for RPC functions (SECURITY DEFINER): raise a business error as
  *   raise exception using errcode = 'P0001', message = '<APP_CODE>', detail = '<user message>';
- * `message` must be a key of APP_ERROR_CODES; `detail` (optional) is shown to the user.
- * Role checks may instead raise SQLSTATE '42501' (insufficient_privilege) → 403.
+ * `message` must be a key of APP_ERROR_CODES; `detail` (optional) is shown to the user
+ * verbatim, so it must be fixed user-facing text — never identifiers or row data.
+ * Role checks may instead raise SQLSTATE '42501' (insufficient_privilege) → 403;
+ * 42501 is also a missing GRANT (deploy bug), so it is logged before mapping.
  * Anything unmapped is a 500 and is logged; raw database text never reaches the client.
  */
 
@@ -30,15 +32,20 @@ export type AppErrorCode = keyof typeof APP_ERROR_CODES;
 const SQLSTATE_TO_APP_CODE: Record<string, AppErrorCode> = {
   "42501": "FORBIDDEN", // insufficient_privilege: has_role() check, RLS write denial
   PGRST301: "UNAUTHENTICATED", // JWT could not be decoded / invalid
+  PGRST302: "UNAUTHENTICATED", // anonymous access disabled
   PGRST303: "UNAUTHENTICATED", // JWT claims invalid or expired
   P0002: "NOT_FOUND", // no_data_found
   PGRST116: "NOT_FOUND", // .single() did not get exactly one row
   "23505": "CONFLICT", // unique_violation
+  "40001": "CONFLICT", // serialization_failure: concurrent update, retry
+  "40P01": "CONFLICT", // deadlock_detected: retry
   "23502": "VALIDATION_FAILED", // not_null_violation
   "23503": "VALIDATION_FAILED", // foreign_key_violation
   "23514": "VALIDATION_FAILED", // check_violation
   "22P02": "VALIDATION_FAILED", // invalid_text_representation (bad uuid / enum)
   "22023": "VALIDATION_FAILED", // invalid_parameter_value
+  "22001": "VALIDATION_FAILED", // string_data_right_truncation
+  "22003": "VALIDATION_FAILED", // numeric_value_out_of_range
 };
 
 const RAISE_EXCEPTION = "P0001";
@@ -72,6 +79,7 @@ export function mapDbError(err: unknown): MappedDbError | null {
 
   const appCode = SQLSTATE_TO_APP_CODE[err.code];
   if (!appCode) return null;
+  if (err.code === "42501") console.warn("[db] 42501 insufficient_privilege (role check or missing GRANT):", err.message);
   const spec = APP_ERROR_CODES[appCode];
   return { status: spec.status, code: appCode, message: spec.message };
 }

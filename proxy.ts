@@ -28,7 +28,10 @@ export async function proxy(request: NextRequest) {
 }
 
 function redirectTo(request: NextRequest, path: string, session: NextResponse) {
-  return carrySession(session, NextResponse.redirect(new URL(path, request.url)));
+  const url = request.nextUrl.clone();
+  url.pathname = path;
+  url.search = "";
+  return carrySession(session, NextResponse.redirect(url));
 }
 
 export const config = {
