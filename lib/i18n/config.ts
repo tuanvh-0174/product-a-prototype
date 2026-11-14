@@ -13,9 +13,6 @@ export const LOCALE_COOKIE = "locale";
 /** About one year. The cookie is not HttpOnly: the switcher sets it in the browser. */
 export const LOCALE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
-/** Names shown in the switcher, each in its own language. */
-export const LOCALE_NAMES: Record<Locale, string> = { en: "EN", vi: "VI", ja: "日本語" };
-
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }

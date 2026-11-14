@@ -1,13 +1,18 @@
 "use client";
 
+import { GlobeIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/config";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { isLocale, LOCALES } from "@/lib/i18n/config";
 import { useLocale, useT } from "@/lib/i18n/i18n-provider";
+import { LOCALE_NAMES } from "@/lib/i18n/messages/locale-names";
 import { setLocaleCookie } from "@/lib/i18n/set-locale-cookie";
 import { cn } from "@/lib/utils";
 
+const LOCALE_ITEMS = LOCALES.map((code) => ({ value: code, label: LOCALE_NAMES[code] }));
+
 /**
- * EN / VI / 日本語 switcher (header and /login). It writes the locale cookie in the browser,
+ * Language dropdown (header and /login). It writes the locale cookie in the browser,
  * then refreshes so server components render again in the new language.
  */
 export function LocaleSwitcher({ className }: { className?: string }) {
@@ -15,29 +20,25 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const locale = useLocale();
   const t = useT();
 
-  function select(next: Locale) {
-    if (next === locale) return;
+  function select(next: unknown) {
+    if (!isLocale(next) || next === locale) return;
     setLocaleCookie(next);
     router.refresh();
   }
 
   return (
-    <div role="group" aria-label={t("common.language")} className={cn("inline-flex gap-1 text-sm", className)}>
-      {LOCALES.map((code) => (
-        <button
-          key={code}
-          type="button"
-          lang={code}
-          aria-pressed={code === locale}
-          onClick={() => select(code)}
-          className={cn(
-            "rounded-md px-2 py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-            code === locale ? "bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground hover:bg-muted",
-          )}
-        >
-          {LOCALE_NAMES[code]}
-        </button>
-      ))}
-    </div>
+    <Select value={locale} onValueChange={select} items={LOCALE_ITEMS}>
+      <SelectTrigger size="sm" aria-label={t("common.language")} className={cn("gap-1.5", className)}>
+        <GlobeIcon className="text-muted-foreground" aria-hidden />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false}>
+        {LOCALE_ITEMS.map((item) => (
+          <SelectItem key={item.value} value={item.value} lang={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
