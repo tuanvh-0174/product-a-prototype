@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { MockBadge } from "@/components/mock-badge";
 import { ParticipantForm } from "@/components/participants/participant-form";
 import { ParticipantStatusDialog } from "@/components/participants/participant-status-dialog";
 import {
@@ -53,7 +52,6 @@ export function ParticipantDetailView({ id, canWrite }: Props) {
           {participant.code} {participant.name}
         </h1>
         <ParticipantStatusBadge status={status} />
-        <MockBadge />
       </div>
       {query.error && <QueryStatus loading={false} error={query.error} isEmpty={false} emptyText="" onRetry={query.reload} />}
 
