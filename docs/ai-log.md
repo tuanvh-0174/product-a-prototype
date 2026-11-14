@@ -3,6 +3,7 @@
 ## Giờ thật (gộp theo tuần)
 | Tuần | Việc | Giờ |
 |---|---|---|
+| 2026-11-09 → 11-15 | Chốt phạm vi, plan, P1 (khung + đăng nhập), P2 (DB, RLS, seed) | ~5h |
 
 ## Skill / công cụ đã dùng
 - `tkm:takumi` chạy từng phase có điểm dừng; `tkm:search-docs` tra Next.js `proxy.ts` và `@supabase/ssr` trước khi code Phase 1.
@@ -21,7 +22,7 @@
 | 8 | P2 | Logic xoá cookie `sb-*` bị chép ở cả route login và logout | Reviewer | Tách thành `lib/supabase/clear-supabase-cookies.ts`, hai route dùng chung | c12d18a |
 | 9 | P2 | Plan giả định lệnh Supabase CLI kiểu cũ: `db push` mặc định đẩy vào DB local (cần `--remote`), `db execute` không tồn tại ở v3.1 | Implementer chạy `--help` kiểm tra trước khi dùng; seed chạy bằng `db query --remote -f` | `db:push` = `npx supabase db push --remote`; seed dùng `db query --remote -f` | c12d18a |
 
-Ghi chú P2: người dùng tự đăng nhập bằng trình duyệt với role001 và role005 (vào được), và thử tài khoản không có vai trò 付与 để xem phản hồi 403 `NO_ACTIVE_ROLE` (BR-001).
+Ghi chú P2: người dùng tự đăng nhập bằng trình duyệt cả 8 tài khoản demo (role001–005, 007–009, đều vào được), và thử tài khoản không có vai trò 付与 để xem phản hồi 403 `NO_ACTIVE_ROLE` (BR-001).
 
 ## Chỗ AI làm đúng điều plan đã cảnh báo
 | # | Phase | Điều plan cảnh báo | AI làm gì | Kiểm chứng |
