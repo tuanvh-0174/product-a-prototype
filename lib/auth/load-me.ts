@@ -31,7 +31,7 @@ export type Me = {
 export async function buildMe(session: AuthorizedSession): Promise<Me> {
   const { data, error } = await session.supabase
     .from("profiles")
-    .select("id, display_name, email")
+    .select("id, display_name")
     .eq("id", session.user.id)
     .single();
   if (error) throw new Error(`profile lookup failed: ${error.code} ${error.message}`);
@@ -39,7 +39,8 @@ export async function buildMe(session: AuthorizedSession): Promise<Me> {
   return {
     id: data.id,
     displayName: data.display_name,
-    email: data.email,
+    // profiles.email is closed (0013); the login email is the same value (B17).
+    email: session.user.email ?? "",
     roles: session.roles.map((code) => ({ code, label: ROLE_LABELS[code] })),
     menu: menuForRoles(session.roles),
     notificationBadge: NOTIFICATION_BADGE_MOCK,

@@ -1,4 +1,5 @@
 import { ACCOUNT_NOT_FOUND_MESSAGE, ACCOUNT_SELECT, toAccountDetail } from "@/lib/accounts/account-record";
+import { loadAccountEmails } from "@/lib/accounts/load-account-emails";
 import { fail, internalError, ok } from "@/lib/api/json-response";
 import { dbErrorResponse } from "@/lib/api/map-db-error";
 import { readJsonBody } from "@/lib/api/read-json-body";
@@ -24,7 +25,9 @@ export async function GET(_request: Request, context: RouteContext<"/api/account
       .maybeSingle();
     if (error) return dbErrorResponse("accounts/detail", error);
     if (!data) return notFound();
-    return ok(toAccountDetail(data, callerOf(guard.session)));
+    const emails = await loadAccountEmails(guard.session.supabase, [data.id]);
+    if ("error" in emails) return dbErrorResponse("accounts/detail emails", emails.error);
+    return ok(toAccountDetail(data, emails.emails.get(data.id) ?? "", callerOf(guard.session)));
   } catch (err) {
     return internalError("accounts/detail", err);
   }
@@ -51,7 +54,9 @@ export async function PATCH(request: Request, context: RouteContext<"/api/accoun
       .maybeSingle();
     if (error) return dbErrorResponse("accounts/update", error);
     if (!data) return notFound();
-    return ok(toAccountDetail(data, callerOf(guard.session)));
+    const emails = await loadAccountEmails(guard.session.supabase, [data.id]);
+    if ("error" in emails) return dbErrorResponse("accounts/update emails", emails.error);
+    return ok(toAccountDetail(data, emails.emails.get(data.id) ?? "", callerOf(guard.session)));
   } catch (err) {
     return internalError("accounts/update", err);
   }

@@ -1,5 +1,6 @@
 import { isAuthApiError, type AuthError } from "@supabase/supabase-js";
 import { ACCOUNT_SELECT, toAccountSummary } from "@/lib/accounts/account-record";
+import { loadAccountEmails } from "@/lib/accounts/load-account-emails";
 import { fail, internalError, ok } from "@/lib/api/json-response";
 import { dbErrorResponse, mapDbError } from "@/lib/api/map-db-error";
 import { readJsonBody } from "@/lib/api/read-json-body";
@@ -32,11 +33,13 @@ export async function GET(request: Request) {
       .select(ACCOUNT_SELECT)
       .order("display_name");
     if (error) return dbErrorResponse("accounts/list", error);
+    const emails = await loadAccountEmails(guard.session.supabase);
+    if ("error" in emails) return dbErrorResponse("accounts/list emails", emails.error);
 
     const term = query.data.q?.toLocaleLowerCase();
     const { role } = query.data;
     const accounts = data
-      .map(toAccountSummary)
+      .map((row) => toAccountSummary(row, emails.emails.get(row.id) ?? ""))
       .filter((account) => !role || account.roles.some((r) => r.code === role))
       .filter(
         (account) =>
