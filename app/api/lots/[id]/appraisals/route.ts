@@ -13,6 +13,7 @@ const LOT_NOT_FOUND = { key: "lots.notFound" } as const;
  * it, 42501 → 403). Body: result_code, note, based_on_appraisal_id (the newest appraisal id
  * the screen showed, null when there was none). One transaction in the RPC:
  *   BR-006 result_code must be a 記録候補, note <= 500 → 422
+ *   F006 BR-001 the lot's business day is 締め済み → 409 DAY_LOCKED (migration 0019)
  *   BR-005 / B23 a 確定 lot → 409 LOT_FINALIZED
  *   BR-008 the lot row is locked; based_on ≠ the newest appraisal → 409 STALE_LOT (the screen
  *          then reloads the lot to show the current result)
