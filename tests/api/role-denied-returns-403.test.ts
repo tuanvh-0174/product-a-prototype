@@ -25,6 +25,15 @@ describe("T2 · signed in with the wrong role → 403 FORBIDDEN (requireRole, A0
     expect(errorCode(response)).toBe("FORBIDDEN");
   });
 
+  // With a valid body the RPC's own 42501 check also answers 403, which would hide a missing
+  // requireRole. An empty body only gets 403 if the route guard runs before body validation (422).
+  it.each(["aitai", "seri"])("ROLE-001 is refused by the route guard on /api/trades/%s before the body is read", async (kind) => {
+    const response = await apiRequest(`/api/trades/${kind}`, { method: "POST", cookie: cookies["001"], body: {} });
+
+    expect(response.status).toBe(403);
+    expect(errorCode(response)).toBe("FORBIDDEN");
+  });
+
   it("ROLE-003 cannot record a delivery piece", async () => {
     const path = `/api/deliveries/${NIL_UUID}/records`;
     const response = await apiRequest(path, { method: "POST", cookie: cookies["003"], body: { qty: 1 } });
