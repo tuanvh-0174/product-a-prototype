@@ -24,7 +24,9 @@ type FormFieldProps = {
 export function FormField({ id, label, error, required, hint, children }: FormFieldProps) {
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
-  const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(" ") || undefined;
+  // One fixed-height message row: the error replaces the hint, so showing an error on blur never
+  // pushes the controls below it (a moving Save button loses the click that caused the blur).
+  const describedBy = error ? errorId : hint ? hintId : undefined;
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>
@@ -32,16 +34,17 @@ export function FormField({ id, label, error, required, hint, children }: FormFi
         {required && <span aria-hidden="true"> *</span>}
       </Label>
       {children({ id, name: id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
-      {hint && (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <div className="min-h-5">
+        {error ? (
+          <p id={errorId} className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : hint ? (
+          <p id={hintId} className="text-xs/5 text-muted-foreground">
+            {hint}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
