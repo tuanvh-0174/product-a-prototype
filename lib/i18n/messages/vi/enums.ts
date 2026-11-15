@@ -31,4 +31,13 @@ export const enums = {
     case: "thùng",
     kg: "kg",
   },
+  tradeKind: {
+    "相対": "Thương lượng",
+    "せり": "Đấu giá",
+  },
+  deliveryStatus: {
+    "待機中": "Chờ giao",
+    "引渡し中": "Đang giao",
+    "完了": "Đã giao xong",
+  },
 };

@@ -32,4 +32,13 @@ export const enums: Messages["enums"] = {
     case: "ケース",
     kg: "kg",
   },
+  tradeKind: {
+    "相対": "相対",
+    "せり": "せり",
+  },
+  deliveryStatus: {
+    "待機中": "待機中",
+    "引渡し中": "引渡し中",
+    "完了": "完了",
+  },
 };

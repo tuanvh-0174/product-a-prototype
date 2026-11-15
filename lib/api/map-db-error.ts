@@ -32,6 +32,15 @@ export const APP_ERROR_CODES = {
   INVALID_WHOLESALER: { status: 422 },
   LOT_FINALIZED: { status: 409 },
   STALE_LOT: { status: 409 },
+  // F004 (migration 0015): close_trade BR-001..BR-003.
+  DAY_LOCKED: { status: 409 },
+  NO_BUSINESS_DAY: { status: 422 },
+  LOT_NOT_TRADABLE: { status: 422 },
+  BUYER_NOT_ELIGIBLE: { status: 422 },
+  QTY_EXCEEDS_AVAILABLE: { status: 422 },
+  // F005 (migration 0016): record_delivery_piece BR-001 / BR-004 (DAY_LOCKED, INVALID_STATE shared).
+  OVER_REMAINING: { status: 422 },
+  INVALID_QTY: { status: 422 },
 } satisfies Partial<Record<ApiErrorCode, AppErrorSpec>>;
 
 export type AppErrorCode = keyof typeof APP_ERROR_CODES;

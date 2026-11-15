@@ -24,6 +24,11 @@ import type { Messages } from "../../types";
  *   下見済       | Appraised                | lot status (P4)
  *   確定         | Sold out                 | lot status (P4: available quantity reached 0)
  *   case         | case                     | lot unit (P4; kg stays kg)
+ *   相対         | Negotiated               | trade kind (P5)
+ *   せり         | Auction                  | trade kind (P5)
+ *   待機中       | Waiting                  | delivery status (P5)
+ *   引渡し中     | Delivering               | delivery status (P5)
+ *   完了         | Delivered                | delivery status (P5)
  */
 
 export const enums: Messages["enums"] = {
@@ -56,5 +61,14 @@ export const enums: Messages["enums"] = {
   unit: {
     case: "case",
     kg: "kg",
+  },
+  tradeKind: {
+    "相対": "Negotiated",
+    "せり": "Auction",
+  },
+  deliveryStatus: {
+    "待機中": "Waiting",
+    "引渡し中": "Delivering",
+    "完了": "Delivered",
   },
 };

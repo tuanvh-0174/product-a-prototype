@@ -6,8 +6,10 @@ import { roles } from "./roles";
 import { accounts } from "./accounts";
 import { participants } from "./participants";
 import { lots } from "./lots";
+import { trades } from "./trades";
+import { deliveries } from "./deliveries";
 import { validation } from "./validation";
 import { apiErrors, apiDetails } from "./api-errors";
 import { enums } from "./enums";
 
-export const vi = { common, auth, nav, shell, roles, accounts, participants, lots, validation, apiErrors, apiDetails, enums };
+export const vi = { common, auth, nav, shell, roles, accounts, participants, lots, trades, deliveries, validation, apiErrors, apiDetails, enums };
