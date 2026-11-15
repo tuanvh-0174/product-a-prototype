@@ -61,8 +61,11 @@ export function ParticipantForm(props: Props) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const found = validateParticipantForm(values, participant);
-    if (Object.values(found).some(Boolean)) {
+    // ParticipantFormValues keys are declared in on-screen order: the first invalid one gets focus.
+    const firstInvalid = (Object.keys(values) as ParticipantFormField[]).find((field) => found[field]);
+    if (firstInvalid) {
       setErrors(found);
+      document.getElementById(`p-${firstInvalid}`)?.focus();
       return;
     }
 
@@ -90,8 +93,9 @@ export function ParticipantForm(props: Props) {
     else setFormError(result);
   }
 
+  // The error replaces the hint, so the form keeps its height and a Save click that blurs a field is not lost.
   const text = (field: ParticipantFormField, label: string, options: { required?: boolean; hint?: string; type?: string; disabled?: boolean } = {}) => (
-    <FormField id={`p-${field}`} label={label} required={options.required} hint={options.hint} error={errorText(errors[field])}>
+    <FormField id={`p-${field}`} label={label} required={options.required} hint={errors[field] ? undefined : options.hint} error={errorText(errors[field])}>
       {(control) => (
         <Input
           {...control}

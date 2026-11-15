@@ -79,7 +79,7 @@ export const appraisalSchema = z.object({
     .max(NOTE_MAX, noteMessage)
     .nullish()
     .transform((value) => value || null),
-  based_on_appraisal_id: z.uuid({ error: msg("apiErrors.STALE_LOT") }).nullable(),
+  based_on_appraisal_id: z.uuid({ error: msg("validation.invalid") }).nullable(),
 });
 
 const filterMessage = msg("lots.errors.filterInvalid");

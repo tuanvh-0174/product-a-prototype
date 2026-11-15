@@ -21,7 +21,7 @@ export function formatQty(locale: Locale, value: number, decimalPlaces: number):
   }).format(value);
 }
 
-/** "40.5 kg", "120 thùng". */
+/** "40.5 kg", "120 box". */
 export function formatQtyWithUnit(t: Translate, locale: Locale, value: number, decimalPlaces: number, unit: string): string {
   return `${formatQty(locale, value, decimalPlaces)} ${unitLabel(t, unit)}`;
 }
