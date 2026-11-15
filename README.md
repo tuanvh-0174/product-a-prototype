@@ -82,5 +82,5 @@ npm run lint
 - Phần mock (gắn nhãn "Mock" trên giao diện): yêu cầu điều chỉnh / phê duyệt, tính 完納奨励金, xuất CSV kế toán, nút In và Xuất CSV ở báo cáo ngày, badge thông báo. Không có MFA, không khoá tài khoản sau 5 lần sai. Chi tiết và "nếu làm thật cần gì": `docs/scope.md`.
 - Ngày nghiệp vụ được đổ sẵn (2026-11-12 đã khoá, 2026-11-13 và 2026-11-14 đang mở), không có màn hình mở ngày mới. Kết quả せり phải có giờ nằm trong ngày nghiệp vụ (giờ Nhật).
 - Danh sách có giới hạn: lô 100 dòng mới nhất, giao hàng 500 dòng / ngày, giao dịch 50 dòng / trang, ngày nghiệp vụ 90 ngày gần nhất.
-- Bản dịch tiếng Anh và tiếng Nhật do AI soạn, các file từ điển còn dòng `// REVIEW` chờ người bản ngữ duyệt. Ngôn ngữ mặc định là tiếng Anh.
+- Bản dịch tiếng Anh và tiếng Nhật do AI soạn, các file từ điển còn dòng `// REVIEW` chờ người bản ngữ duyệt. Ngôn ngữ mặc định là tiếng Nhật.
 - Khi Supabase Auth tạm thời không phản hồi, API trả 503 (không đẩy người dùng ra trang đăng nhập); tải lại trang sau ít phút.

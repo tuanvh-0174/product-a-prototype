@@ -54,20 +54,20 @@ describe("Locale (P3b): only the message follows the locale cookie, never the co
   const denied = (locale?: string) =>
     apiRequest("/api/trades/aitai", { method: "POST", cookie: cookies["001"], locale, body: TRADE_BODY });
 
-  it("locale=ja keeps status and code, and switches the message", async () => {
-    const [ja, none] = [await denied("ja"), await denied()];
+  it("locale=en keeps status and code, and switches the message", async () => {
+    const [en, none] = [await denied("en"), await denied()];
 
-    expect([ja.status, errorCode(ja)]).toEqual([403, "FORBIDDEN"]);
+    expect([en.status, errorCode(en)]).toEqual([403, "FORBIDDEN"]);
     expect([none.status, errorCode(none)]).toEqual([403, "FORBIDDEN"]);
-    expect(errorMessage(ja)).toBeTruthy();
-    expect(errorMessage(ja)).not.toBe(errorMessage(none));
+    expect(errorMessage(en)).toBeTruthy();
+    expect(errorMessage(en)).not.toBe(errorMessage(none));
   });
 
-  it("no locale cookie answers in English (same message as locale=en)", async () => {
-    const [none, en] = [await denied(), await denied("en")];
+  it("no locale cookie answers in Japanese (same message as locale=ja)", async () => {
+    const [none, ja] = [await denied(), await denied("ja")];
 
     expect(errorCode(none)).toBe("FORBIDDEN");
     expect(errorMessage(none)).toBeTruthy();
-    expect(errorMessage(none)).toBe(errorMessage(en));
+    expect(errorMessage(none)).toBe(errorMessage(ja));
   });
 });

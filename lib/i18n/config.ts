@@ -6,8 +6,8 @@
 export const LOCALES = ["en", "vi", "ja"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-/** First visit without a cookie: always English (no Accept-Language detection). */
-export const DEFAULT_LOCALE: Locale = "en";
+/** First visit without a cookie: always Japanese (no Accept-Language detection). */
+export const DEFAULT_LOCALE: Locale = "ja";
 
 export const LOCALE_COOKIE = "locale";
 /** About one year. The cookie is not HttpOnly: the switcher sets it in the browser. */
