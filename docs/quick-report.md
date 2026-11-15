@@ -1,6 +1,6 @@
 # Quick Report — LAB-2 Product A prototype
 
-> Bản nháp, cập nhật đến **Phase 2/7** (2026-11-14). Mỗi phase sau bổ sung vào đây từ `docs/ai-log.md`.
+> **Khung (skeleton), Phase 7.** Nguồn duy nhất là [`docs/ai-log.md`](ai-log.md) — nhật ký ghi ngay khi gặp lỗi ở từng phase. Bản cuối (~1 trang) gom từ đó bằng `/tkm:capture-lessons` sau khi deploy xong; các ô `TODO` dưới đây chờ bước đó.
 
 ## 1. Cách làm việc với AI
 
@@ -16,35 +16,36 @@
 | Lập kế hoạch | agent `planner` | Plan 7 phase, file thuộc phase nào, rủi ro từng phase |
 | Viết code | `tkm:takumi` | Vòng implement → test → review → ghi tài liệu → commit cho mỗi phase |
 | Tra tài liệu | `tkm:search-docs` | Next.js 16 `proxy.ts`, `@supabase/ssr` trước khi code P1 |
-| Kiểm tra | agent `tester`, agent `reviewer` | Gọi API bằng curl; chạy probe SQL trên DB thật trong transaction rồi ROLLBACK; review code chấm điểm |
-| DB | Supabase CLI (`npx supabase`) | `db push --remote` cho migration, `db query --remote -f` cho seed và file kiểm tra C1–C10 |
-| Ghi bài học | `tkm:capture-lessons` | Nhật ký kỹ thuật mỗi phase |
+| Kiểm tra | agent `tester`, agent `reviewer`, Playwright | Gọi API theo vai trò, probe SQL trong transaction rồi ROLLBACK, bấm thử trên trình duyệt, review chấm điểm |
+| Test tự động (P7) | Vitest + `fetch` | `npm run test:api`: 15 ca API chạy với app thật, không mock; tạm làm hỏng một quy tắc → test đỏ |
+| DB | Supabase CLI (`npx supabase`) | `db push --remote` cho migration, `db query --remote` cho seed và kiểm tra |
+| Ghi bài học | `tkm:capture-lessons` | Gom `ai-log.md` thành báo cáo này |
+
+TODO (`capture-lessons`): bổ sung công cụ của P3–P7 từ mục "Skill / công cụ đã dùng" trong `ai-log.md`.
 
 ## 3. Chỗ AI sinh sai và cách phát hiện
 
+Chọn 5–7 lỗi tiêu biểu nhất từ bảng "Chỗ AI sinh sai" của `ai-log.md` (đầy đủ ở đó). Gợi ý đã có:
+
 | Phase | AI sinh sai | Phát hiện | Sửa |
 |---|---|---|---|
-| P1 | Giữ `cacheComponents: true` mặc định của `create-next-app` | Đọc `next.config.ts` khi review | Tắt |
-| P1 | Lỗi validate trả câu tiếng Anh mặc định của zod | Tester gọi curl với body rỗng | Thông báo tiếng Việt từng ô |
-| P1 | Logout "fail open": Supabase lỗi mạng thì cookie vẫn còn | Reviewer | Luôn xoá cookie `sb-*` |
-| P1 | Thiếu giới hạn độ dài input, thiếu security headers, thiếu mã lỗi DB | Reviewer chấm 8/10 | Bổ sung, review lại 9/10 |
-| P2 | Policy đọc `profiles` để `(true)`: user bị 停止 hết vai trò vẫn đọc được email mọi người | Reviewer; probe trên DB thật thấy 8 dòng trước khi sửa, 0 dòng sau khi sửa | Migration 0009 |
-| P2 | Lệnh thu hồi quyền mặc định của hàm viết theo schema, **không có tác dụng**. Reviewer đã duyệt | Chỉ probe trên DB thật mới bắt được: hàm mới vẫn gọi được bằng `anon` | Migration 0010 (thu hồi toàn cục); thêm check C10 để chạy lại các phase sau |
-| P2 | Logic xoá cookie bị chép ở login và logout | Reviewer | Tách helper dùng chung |
-| P2 | Plan dùng lệnh Supabase CLI cũ (`db push` mặc định đẩy vào DB local, `db execute` không còn) | Implementer chạy `--help` trước | Thêm `--remote`, dùng `db query` |
-
-AI làm đúng điều plan đã cảnh báo: dùng `proxy.ts` (không phải `middleware.ts`), `getUser()` ở server, không cài `auth-helpers` cũ.
+| P2 | Lệnh thu hồi quyền mặc định của hàm **không có tác dụng**, reviewer vẫn duyệt | Chỉ probe trên DB thật mới bắt được: `anon` vẫn gọi được hàm mới | Migration 0010; check C10 chạy lại các phase sau |
+| P2→P3 | RLS chỉ lọc theo dòng: vai trò khác đọc được `contact`, `email` qua PostgREST | Gọi thẳng PostgREST bằng JWT từng vai trò | Thu hồi theo cột (0012, 0013) |
+| P5→P7 | Supabase Auth chập chờn bị coi là chưa đăng nhập → 401, người dùng bị đẩy ra trang đăng nhập | Tester thấy 1/195 lần trượt ngẫu nhiên | P7: trả 503, giữ phiên |
+| P6 | Thẩm định vẫn ghi được vào ngày đã khoá | Tester độc lập thử trong transaction rollback | Migration 0019 |
+| TODO | Lỗi của P7 (từ `ai-log.md`) | | |
 
 ## 4. Bài học
 
-1. **Đừng tin AI review phần phân quyền DB chỉ bằng đọc code.** Lỗi nặng nhất ở P2 đã qua được review, chỉ chạy thử trên DB thật mới bắt được. Giờ mỗi phase có DB đều chạy lại `supabase/checks/phase-02-checks.sql`.
-2. **"Đã đăng nhập" khác "có quyền".** Vai trò có thể bị 停止, nên policy nào cũng phải yêu cầu có vai trò 付与.
-3. **Kiểm tra lệnh theo đúng phiên bản công cụ đang cài** trước khi viết vào plan.
-4. **Tự thử trên trình duyệt vẫn cần.** Đã đăng nhập đủ 8 tài khoản demo và thử một tài khoản không có vai trò (bị 403 đúng như yêu cầu).
+TODO (`capture-lessons`). Ứng viên đã thấy rõ:
+1. Đừng tin review phần phân quyền DB chỉ bằng đọc code — phải probe trên DB thật.
+2. "Đã đăng nhập" khác "có quyền": vai trò có thể bị 停止.
+3. Kiểm tra lệnh theo đúng phiên bản công cụ đang cài trước khi viết vào plan.
+4. Test chỉ đáng tin khi đã thấy nó đỏ: P7 tạm đổi một quy tắc và chỉ đúng ca đó đỏ.
 
 ## 5. Số giờ thật (gộp theo tuần)
 
 | Tuần | Việc | Giờ |
 |---|---|---|
-| 2026-11-09 → 11-15 | Chốt phạm vi, plan, P1 (khung + đăng nhập), P2 (DB, RLS, seed) | ~5h |
-| | **Tổng** | **~5h** |
+| 2026-11-09 → 11-15 | Chốt phạm vi, plan, P1–P7 | TODO (lấy từ `ai-log.md` mục "Giờ thật") |
+| | **Tổng** | TODO |
