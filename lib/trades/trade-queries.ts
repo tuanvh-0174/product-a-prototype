@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SessionSupabase } from "@/lib/auth/get-session-roles";
 import {
+  FILTER_CHOICES_MAX_ROWS,
   LIST_PAGE_SIZE,
   tradeAmount,
   type BusinessDayStatus,
@@ -47,7 +48,6 @@ type RawTrade = {
   lot: { id: string; lot_code: string; unit: string; item: { name: string } | null; unit_info: { decimal_places: number } | null } | null;
   buyer: { id: string; code: string; name: string } | null;
 };
-type RawFilterRow = { lot: { id: string; lot_code: string } | null; buyer: { id: string; code: string; name: string } | null };
 
 /** The requested date, or the current business date (latest 未締め, B1; null when every day is locked). */
 export async function resolveBusinessDate(supabase: SessionSupabase, requested?: string): Promise<Lookup<string | null>> {
@@ -119,12 +119,9 @@ export async function listTrades(supabase: SessionSupabase, filters: TradeListFi
   if (filters.buyer_id) builder = builder.eq("buyer_participant_id", filters.buyer_id);
   if (filters.kind) builder = builder.eq("kind", filters.kind);
 
-  const [rows, choices] = await Promise.all([
-    builder,
-    supabase.from("trades").select("lot:lots(id, lot_code), buyer:participants(id, code, name)").eq("business_date", date),
-  ]);
+  const [rows, choices] = await Promise.all([builder, loadFilterChoices(supabase, date)]);
   if (rows.error) return { ok: false, error: rows.error };
-  if (choices.error) return { ok: false, error: choices.error };
+  if (!choices.ok) return choices;
 
   return {
     ok: true,
@@ -134,7 +131,7 @@ export async function listTrades(supabase: SessionSupabase, filters: TradeListFi
       page_size: LIST_PAGE_SIZE,
       total: rows.count ?? 0,
       rows: (rows.data as unknown as RawTrade[]).map(toListItem),
-      filters: toFilterChoices(choices.data as unknown as RawFilterRow[]),
+      filters: choices.value,
     },
   };
 }
@@ -157,15 +154,33 @@ function toListItem(row: RawTrade): TradeListItem {
   };
 }
 
-function toFilterChoices(rows: RawFilterRow[]): TradeListPage["filters"] {
-  const lots = new Map<string, { id: string; lot_code: string }>();
-  const buyers = new Map<string, { id: string; code: string; name: string }>();
-  for (const row of rows) {
-    if (row.lot) lots.set(row.lot.id, row.lot);
-    if (row.buyer) buyers.set(row.buyer.id, row.buyer);
-  }
+/**
+ * A4 filter choices: the distinct lots and buyers that have a trade on the day. Each list is
+ * filtered, ordered and bounded in the database (the `trades!inner()` embed keeps only parents with
+ * a trade that day and returns no trade rows), so a busy day never loads every trade.
+ */
+async function loadFilterChoices(supabase: SessionSupabase, date: string): Promise<Lookup<TradeListPage["filters"]>> {
+  const [lots, buyers] = await Promise.all([
+    supabase
+      .from("lots")
+      .select("id, lot_code, trades!inner()")
+      .eq("trades.business_date", date)
+      .order("lot_code")
+      .limit(FILTER_CHOICES_MAX_ROWS),
+    supabase
+      .from("participants")
+      .select("id, code, name, trades!inner()")
+      .eq("trades.business_date", date)
+      .order("code")
+      .limit(FILTER_CHOICES_MAX_ROWS),
+  ]);
+  if (lots.error) return { ok: false, error: lots.error };
+  if (buyers.error) return { ok: false, error: buyers.error };
   return {
-    lots: [...lots.values()].sort((a, b) => a.lot_code.localeCompare(b.lot_code)),
-    buyers: [...buyers.values()].sort((a, b) => a.code.localeCompare(b.code)),
+    ok: true,
+    value: {
+      lots: (lots.data as unknown as { id: string; lot_code: string }[]).map(({ id, lot_code }) => ({ id, lot_code })),
+      buyers: (buyers.data as unknown as { id: string; code: string; name: string }[]).map(({ id, code, name }) => ({ id, code, name })),
+    },
   };
 }

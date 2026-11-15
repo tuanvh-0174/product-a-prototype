@@ -18,6 +18,9 @@ export function tradeAmount(qty: number, unitPrice: number): number {
 /** §4.6 LIST_PAGE_SIZE: rows per page of the trade list (A4). */
 export const LIST_PAGE_SIZE = 50;
 
+/** A4 filter choices: at most this many lots and this many buyers (each bounded in the database). */
+export const FILTER_CHOICES_MAX_ROWS = 200;
+
 /** A1 · a 下見済 lot of the day with something left to sell (DEC-003). */
 export type TradeLotOption = {
   id: string;

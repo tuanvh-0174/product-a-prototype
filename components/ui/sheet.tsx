@@ -36,8 +36,21 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   )
 }
 
-const TABBABLE =
-  'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+// Everything the browser can Tab to; the filter below drops disabled, hidden and tabIndex < 0 ones.
+const TABBABLE = [
+  "a[href]",
+  "area[href]",
+  "button",
+  'input:not([type="hidden"])',
+  "select",
+  "textarea",
+  "iframe",
+  "summary",
+  "audio[controls]",
+  "video[controls]",
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ")
 
 // Local edit: Base UI's focus guards send focus back into the modal popup only on the next
 // animation frame, and the page behind is aria-hidden but not inert, so a second Tab inside that

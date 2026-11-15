@@ -4,6 +4,7 @@ import type { SessionSupabase } from "@/lib/auth/get-session-roles";
 import { hasAnyRole, type RoleCode } from "@/lib/auth/role-menu";
 import { RECONCILIATION_ACCESS } from "./reconciliation-access";
 import {
+  BUSINESS_DAY_LIST_MAX_ROWS,
   isLockBlocker,
   type BusinessDay,
   type BusinessDayRow,
@@ -14,11 +15,12 @@ import {
 } from "./reconciliation-record";
 
 /**
- * F006 reads (A1 sheet, A4 day list) under the caller's session: business_days and reconciliations
- * are readable by ROLE-005 / 008 / 009 (0007), names come from profiles.display_name (no whole-row
- * embed, 0013). Staleness and blockers are never computed here: they come from
- * reconciliation_blockers (migration 0017), which compares the stored lines with
- * reconciliation_lines — the one formula (BR-002). Database errors are returned, not thrown.
+ * F006 reads (A1 sheet, A4 day list) under the caller's session: reconciliations are readable by
+ * ROLE-005 / 008 / 009 (0007), names come from profiles.display_name (no whole-row embed, 0013).
+ * Staleness and blockers are never computed here: they come from reconciliation_blockers
+ * (migration 0017), which compares the stored lines with reconciliation_lines — the one formula
+ * (BR-002). The A4 day list is one call to list_business_days (0020), bounded to the newest
+ * BUSINESS_DAY_LIST_MAX_ROWS days. Database errors are returned, not thrown.
  */
 
 type Lookup<T> = { ok: true; value: T } | { ok: false; error: unknown };
@@ -27,7 +29,6 @@ const DAY_COLUMNS = "date, status, locked_at, locker:profiles!business_days_lock
 const SHEET_COLUMNS =
   "id, business_date, version, status, diff_count, lines, checked_at, note, created_at, " +
   "checker:profiles!reconciliations_checked_by_fkey(display_name), creator:profiles!reconciliations_created_by_fkey(display_name)";
-const SUMMARY_COLUMNS = "business_date, version, diff_count, checker:profiles!reconciliations_checked_by_fkey(display_name)";
 
 type Name = { display_name: string } | null;
 type RawDay = { date: string; status: BusinessDayStatus; locked_at: string | null; locker: Name };
@@ -44,7 +45,17 @@ type RawSheet = {
   checker: Name;
   creator: Name;
 };
-type RawSummary = { business_date: string; version: number; diff_count: number; checker: Name };
+/** One row of list_business_days (0020); the sheet columns are null for a day without a sheet. */
+type RawListedDay = {
+  date: string;
+  status: BusinessDayStatus;
+  locked_at: string | null;
+  locked_by_name: string | null;
+  version: number | null;
+  diff_count: number | null;
+  checked_by_name: string | null;
+  blockers: string[];
+};
 
 function toDay(row: RawDay): BusinessDay {
   return { date: row.date, status: row.status, lockedBy: row.locker?.display_name ?? null, lockedAt: row.locked_at };
@@ -123,35 +134,21 @@ export async function loadReconciliationView(
   };
 }
 
-/** A4: every business day (newest first) with its latest sheet summary and, when 未締め, its blockers. */
+/** A4: the newest business days (newest first) with the latest sheet summary and, when 未締め, the blockers. */
 export async function listBusinessDays(supabase: SessionSupabase): Promise<Lookup<BusinessDayRow[]>> {
-  const [days, sheets] = await Promise.all([
-    supabase.from("business_days").select(DAY_COLUMNS).order("date", { ascending: false }),
-    supabase.from("reconciliations").select(SUMMARY_COLUMNS).order("business_date").order("version", { ascending: false }),
-  ]);
-  if (days.error) return { ok: false, error: days.error };
-  if (sheets.error) return { ok: false, error: sheets.error };
-
-  const latest = new Map<string, RawSummary>();
-  for (const row of sheets.data as unknown as RawSummary[]) {
-    if (!latest.has(row.business_date)) latest.set(row.business_date, row);
-  }
-
-  const rows = (days.data as unknown as RawDay[]).map(toDay);
-  const blockers = await Promise.all(rows.map((row) => (row.status === "未締め" ? loadBlockers(supabase, row.date) : null)));
-  const failed = blockers.find((result) => result && !result.ok);
-  if (failed && !failed.ok) return failed;
+  const { data, error } = await supabase.rpc("list_business_days", { p_limit: BUSINESS_DAY_LIST_MAX_ROWS });
+  if (error) return { ok: false, error };
 
   return {
     ok: true,
-    value: rows.map((row, index) => {
-      const sheet = latest.get(row.date);
-      const result = blockers[index];
-      return {
-        ...row,
-        reconciliation: sheet ? { version: sheet.version, diffCount: sheet.diff_count, checkedBy: sheet.checker?.display_name ?? null } : null,
-        blockers: result && result.ok ? result.value : [],
-      };
-    }),
+    value: (data as RawListedDay[]).map((row) => ({
+      date: row.date,
+      status: row.status,
+      lockedBy: row.locked_by_name,
+      lockedAt: row.locked_at,
+      reconciliation:
+        row.version === null ? null : { version: row.version, diffCount: row.diff_count ?? 0, checkedBy: row.checked_by_name },
+      blockers: row.blockers.filter(isLockBlocker),
+    })),
   };
 }

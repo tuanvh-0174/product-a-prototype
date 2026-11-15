@@ -62,6 +62,9 @@ export type ReconciliationView = {
   canWrite: boolean;
 };
 
+/** A4 lists at most this many business days, newest first (list_business_days p_limit, 0020). */
+export const BUSINESS_DAY_LIST_MAX_ROWS = 90;
+
 /** A4 · one row of GET /api/business-days (newest day first). */
 export type BusinessDayRow = BusinessDay & {
   reconciliation: { version: number; diffCount: number; checkedBy: string | null } | null;

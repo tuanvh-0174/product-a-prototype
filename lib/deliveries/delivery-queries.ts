@@ -58,10 +58,15 @@ export async function listDeliveries(
   if (!day.ok) return day;
   if (!day.value) return { ok: true, value: { business_date: null, rows: [], truncated: false } };
 
+  // Ordered in the database BEFORE the limit, so the rows kept are the first ones of the display
+  // order. status DESC is 待機中 → 引渡し中 → 完了 under the database collation (en_US.UTF-8); the
+  // sort below stays the display authority, this order only decides which rows survive the limit.
   let builder = supabase
     .from("deliveries")
     .select(CORE_COLUMNS)
     .eq("trade.business_date", day.value)
+    .order("status", { ascending: false })
+    .order("trade(trade_code)")
     .limit(DELIVERY_LIST_MAX_ROWS);
   if (filters.status) builder = builder.eq("status", filters.status);
   const { data, error } = await builder;
