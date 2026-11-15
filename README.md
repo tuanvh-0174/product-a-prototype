@@ -16,10 +16,11 @@ Prototype chạy thật cho luồng nghiệp vụ tại chợ: tiếp nhận lô
 
 Một tài khoản cho mỗi vai trò, dùng được tới hết LAB-6. Mật khẩu chung, công khai có chủ đích (yêu cầu của đề) — đừng đổi.
 
-Mật khẩu: `<DEMO_PASSWORD — chủ repo điền trước khi nộp>`
+Mật khẩu: `Demo-mw9c8xIpPu4LBFfCjOby`
 
 | Vai trò | Email | Menu thấy được |
 |---|---|---|
+| ROLE-009 内部監査 (chỉ xem) | `role009@demo.local` | Mọi màn hình nghiệp vụ và Tài khoản, chỉ đọc |
 | ROLE-001 受付 (tiếp nhận) | `role001@demo.local` | Lô hàng (tiếp nhận lô) |
 | ROLE-002 評価 (thẩm định) | `role002@demo.local` | Lô hàng (ghi thẩm định) |
 | ROLE-003 取引 (giao dịch) | `role003@demo.local` | Người tham gia, Sắp hết hạn, Lô hàng, Giao dịch (相対 / せり), Giao hàng (xem) |
@@ -27,7 +28,7 @@ Mật khẩu: `<DEMO_PASSWORD — chủ repo điền trước khi nộp>`
 | ROLE-005 照合事務局 (đối soát) | `role005@demo.local` | Người tham gia (sửa), Sắp hết hạn, Lô, Giao dịch, Giao hàng, Đối soát, Khoá ngày, Báo cáo ngày, Màn hình Mock |
 | ROLE-007 システム管理者 | `role007@demo.local` | Tài khoản (tạo, gán / đình chỉ vai trò) |
 | ROLE-008 市場管理者 | `role008@demo.local` | Đối soát, Khoá ngày (xem), Báo cáo ngày |
-| ROLE-009 内部監査 (chỉ xem) | `role009@demo.local` | Mọi màn hình nghiệp vụ và Tài khoản, chỉ đọc |
+
 
 ROLE-006 (ルール管理者) không có tài khoản: phần quy định / tiền thưởng là mock.
 
