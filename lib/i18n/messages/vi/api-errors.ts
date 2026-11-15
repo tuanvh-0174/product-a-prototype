@@ -28,6 +28,11 @@ export const apiErrors = {
   QTY_EXCEEDS_AVAILABLE: "Số lượng vượt khả dụng hiện tại của lô",
   OVER_REMAINING: "Số lượng vượt phần còn lại của giao hàng",
   INVALID_QTY: "Số lượng không hợp lệ cho đơn vị của lô",
+  NOT_LATEST_VERSION: "Bảng này không còn là bản mới nhất",
+  RECONCILIATION_STALE: "Dữ liệu đã đổi, hãy lập lại bảng",
+  LOCK_CONDITIONS_NOT_MET: "Chưa đủ điều kiện khoá ngày",
+  NOTE_REQUIRED: "Cần nhập 備考 khi còn sai lệch",
+  INVALID_DATE: "Ngày không hợp lệ",
   AUTH_UNAVAILABLE: "Không đăng nhập được, hãy thử lại",
   NETWORK_ERROR: "Không kết nối được máy chủ, hãy thử lại",
   UNKNOWN: "Không lấy được dữ liệu, hãy thử lại",
@@ -47,4 +52,5 @@ export const apiDetails = {
   buyerNotEligible: "Bên mua {name} không đủ tư cách vào ngày {date}: {status}, hiệu lực {from} – {to}",
   buyerWrongType: "{name} là {type}, không được làm bên mua",
   overRemaining: "Vượt số lượng còn lại (còn {remaining})",
+  lockConditionsNotMet: "Chưa thể khoá: {reasons}",
 };

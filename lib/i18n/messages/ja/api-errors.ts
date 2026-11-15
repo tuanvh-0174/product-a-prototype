@@ -31,6 +31,11 @@ export const apiErrors: Messages["apiErrors"] = {
   QTY_EXCEEDS_AVAILABLE: "数量がロットの残数量を超えています",
   OVER_REMAINING: "数量が引渡し残数量を超えています",
   INVALID_QTY: "数量がロットの単位に合っていません",
+  NOT_LATEST_VERSION: "この照合表は最新版ではありません",
+  RECONCILIATION_STALE: "データが変更されました。照合表を作り直してください",
+  LOCK_CONDITIONS_NOT_MET: "締めの条件を満たしていません",
+  NOTE_REQUIRED: "差異がある場合は備考を入力してください",
+  INVALID_DATE: "日付が正しくありません",
   AUTH_UNAVAILABLE: "ログインできませんでした。もう一度お試しください",
   NETWORK_ERROR: "サーバーに接続できません。もう一度お試しください",
   UNKNOWN: "データを取得できません。もう一度お試しください",
@@ -50,4 +55,5 @@ export const apiDetails: Messages["apiDetails"] = {
   buyerNotEligible: "買受人 {name} は {date} に取引できません: {status}、有効期間 {from} – {to}",
   buyerWrongType: "{name} は{type}のため買受人になれません",
   overRemaining: "残り数量を超えています (残り {remaining})",
+  lockConditionsNotMet: "まだ締められません: {reasons}",
 };

@@ -31,6 +31,11 @@ export const apiErrors: Messages["apiErrors"] = {
   QTY_EXCEEDS_AVAILABLE: "The quantity exceeds the lot's available quantity",
   OVER_REMAINING: "The quantity exceeds what remains to be delivered",
   INVALID_QTY: "The quantity is not valid for the lot's unit",
+  NOT_LATEST_VERSION: "This sheet is no longer the latest version",
+  RECONCILIATION_STALE: "The data has changed; rebuild the sheet",
+  LOCK_CONDITIONS_NOT_MET: "The day cannot be locked yet",
+  NOTE_REQUIRED: "A note (備考) is required while differences remain",
+  INVALID_DATE: "Invalid date",
   AUTH_UNAVAILABLE: "Could not sign in, please try again",
   NETWORK_ERROR: "Could not reach the server, please try again",
   UNKNOWN: "Could not load the data, please try again",
@@ -50,4 +55,5 @@ export const apiDetails: Messages["apiDetails"] = {
   buyerNotEligible: "Buyer {name} is not eligible on {date}: {status}, valid {from} – {to}",
   buyerWrongType: "{name} is a {type} and cannot buy",
   overRemaining: "More than the remaining quantity (remaining {remaining})",
+  lockConditionsNotMet: "Cannot lock yet: {reasons}",
 };

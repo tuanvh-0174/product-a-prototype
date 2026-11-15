@@ -71,4 +71,11 @@ export const enums: Messages["enums"] = {
     "引渡し中": "Delivering",
     "完了": "Delivered",
   },
+  dayStatus: {
+    "未締め": "Open",
+    "締め済み": "Locked",
+  },
+  reconciliationStatus: {
+    "暫定": "Provisional",
+  },
 };

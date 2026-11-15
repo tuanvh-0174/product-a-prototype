@@ -40,4 +40,11 @@ export const enums = {
     "引渡し中": "Đang giao",
     "完了": "Đã giao xong",
   },
+  dayStatus: {
+    "未締め": "Chưa khoá",
+    "締め済み": "Đã khoá",
+  },
+  reconciliationStatus: {
+    "暫定": "Tạm (暫定)",
+  },
 };

@@ -41,4 +41,11 @@ export const enums: Messages["enums"] = {
     "引渡し中": "引渡し中",
     "完了": "完了",
   },
+  dayStatus: {
+    "未締め": "未締め",
+    "締め済み": "締め済み",
+  },
+  reconciliationStatus: {
+    "暫定": "暫定",
+  },
 };

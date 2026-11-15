@@ -16,7 +16,7 @@ import { fail, internalError, type ApiErrorBody } from "./json-response";
  * Anything unmapped is a 500 and is logged; raw database text never reaches the client.
  */
 
-type MappedStatus = 401 | 403 | 404 | 409 | 422;
+type MappedStatus = 400 | 401 | 403 | 404 | 409 | 422;
 type AppErrorSpec = { status: MappedStatus };
 
 /** Business error codes an RPC may raise, with their HTTP status. Add feature codes (DAY_LOCKED, ...) here. */
@@ -41,6 +41,14 @@ export const APP_ERROR_CODES = {
   // F005 (migration 0016): record_delivery_piece BR-001 / BR-004 (DAY_LOCKED, INVALID_STATE shared).
   OVER_REMAINING: { status: 422 },
   INVALID_QTY: { status: 422 },
+  // F006 (migration 0017): confirm_reconciliation BR-002 / BR-004, lock_business_day BR-003
+  // (DAY_LOCKED, NO_BUSINESS_DAY, INVALID_STATE, NOT_FOUND shared).
+  NOT_LATEST_VERSION: { status: 409 },
+  RECONCILIATION_STALE: { status: 409 },
+  LOCK_CONDITIONS_NOT_MET: { status: 409 },
+  NOTE_REQUIRED: { status: 422 },
+  // F007 BR-002: malformed report date (raised by the route; listed so the status lives here).
+  INVALID_DATE: { status: 400 },
 } satisfies Partial<Record<ApiErrorCode, AppErrorSpec>>;
 
 export type AppErrorCode = keyof typeof APP_ERROR_CODES;
