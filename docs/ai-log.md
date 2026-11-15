@@ -33,6 +33,9 @@
 | 19 | P3b | Câu lỗi của form được dịch ngay lúc bấm gửi rồi lưu vào state: đổi ngôn ngữ thì câu lỗi cũ vẫn giữ ngôn ngữ trước (trang tiếng Việt nhưng lỗi tiếng Nhật). Lỗi ở 3 form chính và 5 chỗ khác | Tester bấm thử bằng Playwright: chọn ja, nhập sai mật khẩu, đổi sang vi | Lưu khoá dịch (`ErrorRef`), dịch lúc hiển thị (`useErrorText`) | 19ddbd9 |
 | 20 | P3b | Kỳ vọng sai trong bài kiểm tra: đòi đổi ngôn ngữ được khi hộp thoại đang mở, trong khi hộp thoại modal phải khoá phần nền phía sau | Orchestrator đọc lại 2 trường hợp trượt (SD2, AD3) | Đổi thành kiểm tra nút ở header bị khoá khi hộp thoại mở; lần chạy lại 59/59 | (script kiểm thử) |
 | 21 | P3b | Phase file ghi lỗi trùng mã hiện dạng toast, nhưng code hiện ngay dưới ô nhập | Tester đối chiếu spec với code | Người dùng chọn giữ hiện dưới ô nhập; sửa câu chữ trong phase file | — |
+| 23 | P3c | Ngăn kéo menu trên điện thoại không giữ được focus: bấm Tab vài lần là focus thoát ra trang phía sau; Esc lần đầu không đóng ngăn kéo vì tooltip ẩn của sidebar nuốt mất phím | Tester bấm thử bằng Playwright ở 390px; debugger lần ra nguyên nhân (bẫy focus của base-ui chờ một khung hình mới chuyển focus, kịp để trình duyệt nhảy ra ngoài) | Bắt phím Tab ngay trong `sheet.tsx` và chuyển vòng đồng bộ; tắt tooltip khi sidebar không ở dạng thu gọn | 20d7cdf |
+| 24 | P3c | Viền focus chỉ đạt 2.35:1 so với nền (WCAG yêu cầu tối thiểu 3:1) | Tester đo độ tương phản trên trình duyệt | Đổi token `--ring` cho cả giao diện sáng và tối; đo lại 3.43–6.46:1 | 20d7cdf |
+| 25 | P3c | Avatar ghép 2 chữ cái đầu theo kiểu tên tiếng Anh nên tên tiếng Nhật thành "照デ"; nhãn "Mock" hiện trên trang chi tiết người tham gia dù danh sách này là dữ liệu thật | Tester đối chiếu ảnh chụp màn hình | Avatar lấy một ký tự; bỏ nhãn Mock ở trang chi tiết | 20d7cdf, 8593510 |
 
 Ghi chú P2: người dùng tự đăng nhập bằng trình duyệt cả 8 tài khoản demo (role001–005, 007–009, đều vào được), và thử tài khoản không có vai trò 付与 để xem phản hồi 403 `NO_ACTIVE_ROLE` (BR-001).
 
@@ -47,3 +50,5 @@ Ghi chú P2: người dùng tự đăng nhập bằng trình duyệt cả 8 tài
 Ghi chú P3: người dùng tự đăng nhập bấm thử ROLE-003, 005, 007, 009 trên trình duyệt ở điểm dừng. Dữ liệu thử `P3TEST*` (4 tài khoản vai trò 停止, 4 hồ sơ 失効) để lại trên DB vì ứng dụng không có chức năng xoá.
 
 Ghi chú P3b: bản dịch en/ja (và nhãn tiếng Việt cho giá trị DB) do AI soạn, 20 file từ điển còn dòng `// REVIEW` chờ người bản ngữ duyệt. Hook bảo vệ bí mật chặn tester đọc `.env.local`; người dùng cho phép đọc một lần để chạy kiểm tra sau đăng nhập.
+
+Ghi chú P3c: chỉ đổi khung (sidebar, topbar, giao diện sáng/tối, trang đăng nhập), trang chủ giữ nguyên. Tester chạy 39 bài kiểm tra HTTP và 35 bài bấm thử trên trình duyệt bản build thật (thu gọn sidebar có nhớ, giao diện tối không nháy trắng, không gọi tới trang chưa làm, đi được bằng bàn phím). Reviewer 9.5/10.
