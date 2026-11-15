@@ -70,7 +70,12 @@ npm run lint
 ```
 
 - `test:api` gọi API bằng `fetch` tới app đang chạy (không mock Supabase hay cookie), đăng nhập bằng tài khoản demo (`DEMO_PASSWORD` trong `.env.local`). Mọi request đều bị từ chối trước khi ghi, nên chạy lại bao nhiêu lần cũng không đổi dữ liệu. Đặt `TEST_BASE_URL` là URL Vercel để test bản deploy.
-- Ca 503 (Supabase Auth không phản hồi) chỉ chạy khi có `TEST_AUTH_DOWN_URL`: xem đầu file `tests/api/auth-unavailable-returns-503.test.ts`.
+- Ca 503 (Supabase Auth không phản hồi) chỉ chạy khi có `TEST_AUTH_DOWN_URL`: một server thứ hai cùng bản build, bị cắt mạng ra ngoài (chi tiết ở đầu file `tests/api/auth-unavailable-returns-503.test.ts`). Chạy:
+
+  ```bash
+  NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:9 npx next start -p 3301   # terminal 2: server cắt mạng
+  TEST_BASE_URL=http://localhost:3300 TEST_AUTH_DOWN_URL=http://localhost:3301 npx vitest run tests/api/auth-unavailable-returns-503.test.ts
+  ```
 
 ## Giới hạn đã biết
 

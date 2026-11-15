@@ -55,8 +55,8 @@ Mọi quy tắc nằm trong hàm SQL `SECURITY DEFINER` (một transaction, kho�
 
 ### 1.2 Bảo mật đã kiểm (Phase 7)
 
-- Mọi API trừ `auth/login` gọi `requireRole` (28/30 route; `auth/logout` chỉ cần phiên). RLS bật trên cả 15 bảng; 16/16 hàm `SECURITY DEFINER` đặt `search_path`; `audit_logs` không đọc được từ client; không hàm nào gọi được bằng `anon`.
-- Service-role key chỉ ở `lib/supabase/admin-client.ts` (dùng cho tạo tài khoản) và script seed; ESLint chặn mọi file khác import admin client. Bundle phía trình duyệt không chứa key này; biến `NEXT_PUBLIC_` chỉ có URL và anon key; lịch sử git không có bí mật.
+- Mọi API trừ `auth/login` và `auth/logout` gọi `requireRole` (28/30 route). Ngoại lệ chấp nhận có chủ đích: `auth/logout` không có `requireRole`, vì người dùng chưa có vai trò đang hoạt động vẫn phải đăng xuất được; `proxy.ts` vẫn đòi phiên hợp lệ. RLS bật trên cả 15 bảng; 16/16 hàm `SECURITY DEFINER` đặt `search_path`; `audit_logs` không đọc được từ client; không hàm nào gọi được bằng `anon`.
+- Service-role key chỉ ở `lib/supabase/admin-client.ts` (dùng cho tạo tài khoản) và script seed; ESLint chặn mọi file khác nạp admin client, kể cả import tĩnh, re-export (`export ... from`), `import()` động và `require()`. Bundle phía trình duyệt không chứa key này; biến `NEXT_PUBLIC_` chỉ có URL và anon key; lịch sử git không có bí mật.
 
 ## 2. Phần mock
 
