@@ -20,6 +20,10 @@ import type { Messages } from "../../types";
  *   登録         | Registration             | participant basis
  *   付与         | Granted                  | role status
  *   停止         | Suspended                | role status
+ *   受付         | Received                 | lot status (P4)
+ *   下見済       | Appraised                | lot status (P4)
+ *   確定         | Sold out                 | lot status (P4: available quantity reached 0)
+ *   case         | case                     | lot unit (P4; kg stays kg)
  */
 
 export const enums: Messages["enums"] = {
@@ -43,5 +47,14 @@ export const enums: Messages["enums"] = {
   roleStatus: {
     "付与": "Granted",
     "停止": "Suspended",
+  },
+  lotStatus: {
+    "受付": "Received",
+    "下見済": "Appraised",
+    "確定": "Sold out",
+  },
+  unit: {
+    case: "case",
+    kg: "kg",
   },
 };

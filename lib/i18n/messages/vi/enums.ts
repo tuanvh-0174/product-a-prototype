@@ -22,4 +22,13 @@ export const enums = {
     "付与": "Đã cấp",
     "停止": "Đình chỉ",
   },
+  lotStatus: {
+    "受付": "Đã tiếp nhận",
+    "下見済": "Đã thẩm định",
+    "確定": "Đã chốt hết",
+  },
+  unit: {
+    case: "thùng",
+    kg: "kg",
+  },
 };

@@ -23,4 +23,13 @@ export const enums: Messages["enums"] = {
     "付与": "付与",
     "停止": "停止",
   },
+  lotStatus: {
+    "受付": "受付",
+    "下見済": "下見済",
+    "確定": "確定",
+  },
+  unit: {
+    case: "ケース",
+    kg: "kg",
+  },
 };

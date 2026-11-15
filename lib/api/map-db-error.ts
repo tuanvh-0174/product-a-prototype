@@ -27,6 +27,11 @@ export const APP_ERROR_CODES = {
   CONFLICT: { status: 409 },
   INVALID_STATE: { status: 409 },
   VALIDATION_FAILED: { status: 422 },
+  // F003 (migration 0014): create_lot BR-002 / BR-003, record_appraisal BR-005 / BR-008.
+  DAY_NOT_OPEN: { status: 409 },
+  INVALID_WHOLESALER: { status: 422 },
+  LOT_FINALIZED: { status: 409 },
+  STALE_LOT: { status: 409 },
 } satisfies Partial<Record<ApiErrorCode, AppErrorSpec>>;
 
 export type AppErrorCode = keyof typeof APP_ERROR_CODES;
