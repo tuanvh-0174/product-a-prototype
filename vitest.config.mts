@@ -4,9 +4,11 @@ import { parseEnv } from "node:util";
 import { defineConfig } from "vitest/config";
 
 /**
- * tests/api (`npm run test:api`): fetch against a RUNNING app at TEST_BASE_URL (default
- * http://localhost:3000; can be the Vercel URL). No mocks of Supabase or cookies; every request
- * is rejected before any write. Files run one after another to keep the demo Auth rate limit calm.
+ * - tests/api  (`npm run test:api`): fetch against a RUNNING app at TEST_BASE_URL (default
+ *   http://localhost:3000; can be the Vercel URL). No mocks of Supabase or cookies; every request
+ *   is rejected before any write.
+ * - tests/unit (`npm run test:unit`): pure functions only.
+ * Files run one after another to keep the demo Auth rate limit calm.
  */
 
 /** TEST_* and DEMO_* from .env.local only, so the service-role key never reaches the test process. */

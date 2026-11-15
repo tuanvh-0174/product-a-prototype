@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:api": "vitest run tests/api",
+    "test:unit": "vitest run tests/unit",
     "db:push": "npx supabase db push --remote",
     "seed:users": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/seed-demo-users.ts"
   },

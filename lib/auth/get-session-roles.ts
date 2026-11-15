@@ -3,6 +3,7 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server-client";
+import { AuthServiceUnavailableError, isAuthServiceUnavailable } from "./auth-service-unavailable";
 import { isRoleCode, type RoleCode } from "./role-menu";
 
 export type SessionSupabase = Awaited<ReturnType<typeof createSupabaseServerClient>>;
@@ -19,13 +20,16 @@ const ACTIVE_ROLE_STATUS = "付与";
  * Roles are read from `user_roles` on every request, never from the JWT, so a
  * suspension (停止) takes effect on the user's very next request (permissions.md §5).
  * The user comes from auth.getUser(), which revalidates the token with Supabase Auth.
- * Any auth failure counts as anonymous (fails closed); a failed role lookup throws.
+ * A missing or rejected session counts as anonymous (fails closed). Supabase Auth being
+ * unreachable throws AuthServiceUnavailableError (requireRole → 503, the app layout → its error
+ * message), so a flapping Auth never looks like a sign-out. A failed role lookup throws.
  * `cache` shares one lookup between the layout and the page of a single render.
  */
 export const getSessionRoles = cache(async (): Promise<SessionRoles> => {
   const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase.auth.getUser();
+  if (error && isAuthServiceUnavailable(error)) throw new AuthServiceUnavailableError(error);
   if (error && error.name !== "AuthSessionMissingError") {
     console.warn("[auth] session check failed:", error.name, error.status ?? "");
   }

@@ -4,7 +4,7 @@
  */
 export const BASE_URL = (process.env.TEST_BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
-export type ApiResponse = { status: number; body: unknown };
+export type ApiResponse = { status: number; body: unknown; headers: Headers };
 
 type RequestOptions = {
   method?: "GET" | "POST";
@@ -13,16 +13,18 @@ type RequestOptions = {
   /** Value of the `locale` cookie; omit to send none. */
   locale?: string;
   body?: unknown;
+  /** Another server than TEST_BASE_URL (e.g. TEST_AUTH_DOWN_URL). */
+  baseUrl?: string;
 };
 
 export async function apiRequest(path: string, options: RequestOptions = {}): Promise<ApiResponse> {
-  const { method = "GET", cookie, locale, body } = options;
+  const { method = "GET", cookie, locale, body, baseUrl = BASE_URL } = options;
   const headers: Record<string, string> = {};
   const cookies = [cookie, locale === undefined ? undefined : `locale=${locale}`].filter(Boolean);
   if (cookies.length > 0) headers.cookie = cookies.join("; ");
   if (body !== undefined) headers["content-type"] = "application/json";
 
-  const response = await fetch(`${BASE_URL}${path}`, {
+  const response = await fetch(`${baseUrl}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -35,7 +37,7 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
   } catch {
     // Not JSON: keep the raw text so a failing assertion shows what came back.
   }
-  return { status: response.status, body: parsed };
+  return { status: response.status, body: parsed, headers: response.headers };
 }
 
 function errorField(response: ApiResponse, field: "code" | "message"): string | undefined {

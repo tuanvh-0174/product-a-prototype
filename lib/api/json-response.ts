@@ -36,6 +36,11 @@ export function unauthenticated(locale: Locale): NextResponse<ApiErrorBody> {
   return failIn(locale, 401, "UNAUTHENTICATED");
 }
 
+/** 503 when Supabase Auth cannot verify the session right now (proxy.ts gate; route guards use `fail`). */
+export function authServiceUnavailable(locale: Locale): NextResponse<ApiErrorBody> {
+  return failIn(locale, 503, "AUTH_SERVICE_UNAVAILABLE");
+}
+
 /**
  * 500 for an unexpected server-side failure. Details go to the server log
  * only; the client gets a generic message.

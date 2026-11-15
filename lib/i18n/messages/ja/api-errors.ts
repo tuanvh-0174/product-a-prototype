@@ -37,6 +37,8 @@ export const apiErrors: Messages["apiErrors"] = {
   NOTE_REQUIRED: "差異がある場合は備考を入力してください",
   INVALID_DATE: "日付が正しくありません",
   AUTH_UNAVAILABLE: "ログインできませんでした。もう一度お試しください",
+  // REVIEW: AI-drafted (P7), not yet reviewed by a native speaker.
+  AUTH_SERVICE_UNAVAILABLE: "認証サービスが一時的に応答していません。しばらくしてからもう一度お試しください",
   NETWORK_ERROR: "サーバーに接続できません。もう一度お試しください",
   UNKNOWN: "データを取得できません。もう一度お試しください",
 };

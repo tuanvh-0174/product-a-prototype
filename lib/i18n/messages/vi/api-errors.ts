@@ -34,6 +34,7 @@ export const apiErrors = {
   NOTE_REQUIRED: "Cần nhập 備考 khi còn sai lệch",
   INVALID_DATE: "Ngày không hợp lệ",
   AUTH_UNAVAILABLE: "Không đăng nhập được, hãy thử lại",
+  AUTH_SERVICE_UNAVAILABLE: "Dịch vụ đăng nhập tạm thời không phản hồi, hãy thử lại sau ít phút",
   NETWORK_ERROR: "Không kết nối được máy chủ, hãy thử lại",
   UNKNOWN: "Không lấy được dữ liệu, hãy thử lại",
 };

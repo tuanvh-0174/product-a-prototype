@@ -37,6 +37,8 @@ export const apiErrors: Messages["apiErrors"] = {
   NOTE_REQUIRED: "A note (備考) is required while differences remain",
   INVALID_DATE: "Invalid date",
   AUTH_UNAVAILABLE: "Could not sign in, please try again",
+  // REVIEW: AI-drafted (P7), not yet reviewed by a native speaker.
+  AUTH_SERVICE_UNAVAILABLE: "The sign-in service is not responding right now, please try again in a moment",
   NETWORK_ERROR: "Could not reach the server, please try again",
   UNKNOWN: "Could not load the data, please try again",
 };

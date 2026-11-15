@@ -3,6 +3,7 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import type { NextResponse } from "next/server";
 import { fail, internalError, type ApiErrorBody } from "@/lib/api/json-response";
+import { AuthServiceUnavailableError } from "./auth-service-unavailable";
 import { getSessionRoles, type SessionSupabase } from "./get-session-roles";
 import { hasAnyRole, type RoleCode } from "./role-menu";
 
@@ -23,6 +24,7 @@ export type RoleGuard =
  *   - no valid session                    → 401 UNAUTHENTICATED
  *   - signed in but no 付与 role at all   → 403 NO_ACTIVE_ROLE (FR-303: the UI signs out)
  *   - no effective role in `allowed`      → 403 FORBIDDEN
+ *   - Supabase Auth unreachable           → 503 AUTH_SERVICE_UNAVAILABLE (session unknown, not missing)
  * RLS stays the second layer; this guard is never the only check that matters.
  */
 export async function requireRole(allowed: readonly RoleCode[]): Promise<RoleGuard> {
@@ -37,6 +39,10 @@ export async function requireRole(allowed: readonly RoleCode[]): Promise<RoleGua
     }
     return { ok: true, session: { user: session.user, roles: session.roles, supabase: session.supabase } };
   } catch (err) {
+    if (err instanceof AuthServiceUnavailableError) {
+      console.warn("[requireRole]", err.message);
+      return { ok: false, response: await fail(503, "AUTH_SERVICE_UNAVAILABLE") };
+    }
     return { ok: false, response: await internalError("requireRole", err) };
   }
 }
