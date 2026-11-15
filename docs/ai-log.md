@@ -3,7 +3,7 @@
 ## Giờ thật (gộp theo tuần)
 | Tuần | Việc | Giờ |
 |---|---|---|
-| 2026-11-09 → 11-15 | Chốt phạm vi, plan, P1 (khung + đăng nhập), P2 (DB, RLS, seed) | ~5h |
+| 2026-11-09 → 11-15 | Chốt phạm vi, plan, P1–P7, deploy | ~17h (ước lượng theo lịch sử commit, gồm cả thời gian AI tự chạy) |
 
 ## Skill / công cụ đã dùng
 - `tkm:takumi` chạy từng phase có điểm dừng; `tkm:search-docs` tra Next.js `proxy.ts` và `@supabase/ssr` trước khi code Phase 1.
