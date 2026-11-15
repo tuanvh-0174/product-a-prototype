@@ -4,7 +4,7 @@ Prototype chạy thật cho luồng nghiệp vụ tại chợ: tiếp nhận lô
 
 | Mục | Link |
 |---|---|
-| Bản deploy (Vercel) | `<VERCEL_URL — pending deploy>` |
+| Bản deploy (Vercel) | https://product-a-prototype-ivory.vercel.app/ |
 | Mã nguồn | https://github.com/tuanvh-0174/product-a-prototype (private) |
 | Project Supabase | https://supabase.com/dashboard/project/bhlscquygxeyhmwelhbg |
 | Phạm vi đã dựng, phần mock | [`docs/scope.md`](docs/scope.md) |
