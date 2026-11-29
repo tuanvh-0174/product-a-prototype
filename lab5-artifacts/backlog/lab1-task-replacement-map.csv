@@ -1,0 +1,17 @@
+lab1_tid,lab1_issue,replaced_by_tids,note_vi
+T-001,1,T-031;T-035,
+T-002,2,,Đã làm ở LAB-4: system-design/api-design/account-access (API-ACC-01…11)
+T-003,3,,Đã làm ở LAB-4: system-design/database-design/account-access/DB_ACC_DB.md
+T-004,4,T-068;T-072,Screen spec SCR-031 đã có ở LAB-4 (PA_LOT_INTAKE_SPEC); task mới chỉ còn SCR-030/032
+T-005,5,,Đã làm ở LAB-4: system-design/api-design/lot-intake-appraisal (API-LOT-01…10)
+T-006,6,,Đã làm ở LAB-4: system-design/database-design/lot-intake-appraisal/DB_LOT_DB.md
+T-007,7,T-048;T-060,Screen spec SCR-021 đã có ở LAB-4 (PA_PARTICIPANT_PROFILE_SPEC); task mới chỉ còn SCR-020
+T-008,8,,Đã làm ở LAB-4: system-design/api-design/participant-eligibility (API-PAR-01…10)
+T-009,9,,Đã làm ở LAB-4: system-design/database-design/participant-eligibility/DB_PAR_DB.md
+T-010,10,T-032;T-033;T-035,
+T-011,11,T-034;T-035,
+T-012,12,T-017;T-033;T-238,Phần giám sát sự kiện bảo mật (NFR-012) thay bằng T-238
+T-013,13,T-069;T-070;T-072,
+T-014,14,T-071;T-072,
+T-015,15,T-049;T-050;T-051;T-052;T-053;T-054;T-055;T-056;T-060,
+T-016,16,T-057;T-058;T-059;T-060,

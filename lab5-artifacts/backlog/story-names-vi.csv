@@ -1,0 +1,47 @@
+wbs,name_vi
+E-00-S01,Nền phát triển: CI/CD và khung test
+E-00-S02,Nền ngày nghiệp vụ và khoá ngày
+E-00-S03,Thành phần nhật ký dùng chung
+E-00-S04,Nền mô hình dữ liệu
+E-01-S01,Đăng nhập và gán vai trò
+E-01-S02,Quản lý tài khoản và quyền
+E-01-S03,Danh mục nền
+E-02-S01,Quản lý hồ sơ người tham gia
+E-02-S02,Kiểm tư cách khi chốt giao dịch
+E-02-S03,Cảnh báo sắp hết hạn tư cách
+E-03-S01,Tiếp nhận lô
+E-03-S02,Ghi kết quả thẩm định
+E-03-S03,Quản lý số lượng khả dụng của lô
+E-03-S04,Điều chỉnh thông tin lô có kiểm soát
+E-04-S01,Tạo và chốt giao dịch thoả thuận
+E-04-S02,Huỷ giao dịch trước khi khoá ngày
+E-04-S03,Ghi kết quả đấu giá
+E-04-S04,Tra cứu lịch sử đấu giá
+E-05-S01,Lập bảng đối soát ngày
+E-05-S02,Khoá ngày nghiệp vụ
+E-05-S03,Yêu cầu điều chỉnh sau khi chốt
+E-05-S04,Duyệt điều chỉnh
+E-05-S05,Quản lý tranh chấp và chênh lệch
+E-06-S01,Theo dõi trạng thái giao hàng
+E-06-S02,Giao hàng nhiều lần
+E-06-S03,Xác nhận hoàn tất giao hàng
+E-06-S04,Ghi ngoại lệ giao hàng
+E-06-S05,Truy vết giao hàng và quyết toán
+E-07-S01,Quản lý phiên bản quy định và biểu phí
+E-07-S02,Tiền thưởng: xét trả đủ đúng hạn
+E-07-S03,Tiền thưởng: ghi chênh lệch sang kỳ sau
+E-07-S04,Ghi nhận thanh toán
+E-07-S05,Tiền thưởng: tính số tiền thưởng
+E-07-S06,Tiền thưởng: chốt kỳ và hiển thị kết quả
+E-08-S01,Gửi thông báo
+E-08-S02,Cấu hình thông báo
+E-09-S01,Báo cáo ngày
+E-09-S02,Báo cáo tháng
+E-09-S03,Xuất CSV báo cáo
+E-09-S04,Xuất dữ liệu đối soát cho kế toán
+E-10-S01,Ghi nhật ký kiểm toán
+E-10-S02,Tra cứu nhật ký kiểm toán
+E-10-S03,Hiển thị phiên bản quy định đã áp dụng
+E-10-S04,Quản lý tệp bằng chứng
+E-11-S01,Ghi tạm khi mất mạng và đồng bộ lại
+E-11-S02,Nhập dữ liệu chuyển đổi

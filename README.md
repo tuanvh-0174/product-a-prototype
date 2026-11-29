@@ -1,11 +1,20 @@
 # Product A — Prototype sàn đấu giá thủy sản (LAB-2)
 
+> **Bài nộp LAB-5** (break task, GitHub Project, báo cáo tiến độ): xem [`README_LAB5.md`](README_LAB5.md).
+>
+> | | |
+> |---|---|
+> | Mã học viên | tuanvh-0174 |
+> | Đề | Product A |
+> | Repo | https://github.com/tuanvh-0174/product-a-prototype |
+> | GitHub Project | https://github.com/users/tuanvh-0174/projects/5 |
+
 Prototype chạy thật cho luồng nghiệp vụ tại chợ: tiếp nhận lô → thẩm định → giao dịch (相対取引 / せり) → giao hàng → đối soát → khoá ngày → báo cáo ngày. Next.js (App Router) gọi Supabase qua API route; phải đăng nhập mới vào được app.
 
 | Mục | Link |
 |---|---|
 | Bản deploy (Vercel) | https://product-a-prototype-ivory.vercel.app/ |
-| Mã nguồn | https://github.com/tuanvh-0174/product-a-prototype (private) |
+| Mã nguồn | https://github.com/tuanvh-0174/product-a-prototype |
 | Project Supabase | https://supabase.com/dashboard/project/bhlscquygxeyhmwelhbg |
 | Phạm vi đã dựng, phần mock | [`docs/scope.md`](docs/scope.md) |
 | Quick Report | [`docs/quick-report.md`](docs/quick-report.md) |

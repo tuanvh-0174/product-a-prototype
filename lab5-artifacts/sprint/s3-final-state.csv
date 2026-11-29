@@ -1,0 +1,28 @@
+tid,status,actual_hours,done_day
+T-017,Done,9,2
+T-018,Done,10,4
+T-019,Done,7,3
+T-020,Done,10,3
+T-021,Done,2,5
+T-022,Done,19,8
+T-023,Done,5,9
+T-024,Done,6,10
+T-025,Done,7,5
+T-026,In progress,8,
+T-027,Todo,0,
+T-028,Done,4,1
+T-029,In review,3,
+T-030,Todo,0,
+T-031,Done,8,6
+T-036,Done,3,7
+T-041,Done,9,10
+T-042,Done,5,6
+T-048,Done,3,10
+T-064,In progress,2,
+T-154,Todo,0,
+T-160,In progress,6,
+T-161,Todo,0,
+T-165,Blocked,3,
+T-170,Todo,0,
+T-177,Todo,0,
+T-238,Done,8,7

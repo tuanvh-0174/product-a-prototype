@@ -1,0 +1,8 @@
+{
+  "median_hours_per_swp": 1.67,
+  "band": [
+    0.5,
+    2.0
+  ],
+  "ceiling_hours": 16
+}

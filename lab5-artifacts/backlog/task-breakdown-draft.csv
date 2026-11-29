@@ -1,0 +1,223 @@
+tid,wbs,phase,layer,title,title_ja,sp,hours,owner,constraint,refs,assumption,terms_ja,swp,hours_initial
+T-017,E-00-S01,development,infra,"Hạ tầng · Nền phát triển: môi trường DEV/STG trên Supabase, Vercel và quản lý secret",インフラ・環境構築（開発基盤：DEV／STG の Supabase・Vercel 環境とシークレット管理）,3,8,Cường,,ADR-0001; PA_SYSTEM_DESIGN,,,8,8
+T-018,E-00-S01,development,infra,"Hạ tầng · Nền phát triển: pipeline CI — kiểm kiểu, lint, kiểm migration, chạy test",インフラ・環境構築（開発基盤：CI パイプライン — 型検査・lint・migration 検証・テスト実行）,3,8,Cường,,PA_SYSTEM_DESIGN,,,4,8
+T-019,E-00-S01,development,be,BE · Nền phát triển: khung test RPC (pgTAP) và nạp dữ liệu test,バックエンド実装（開発基盤：RPC テスト枠組み — pgTAP とテストデータ投入）,3,8,Bình,,DB_COMMON_DB,,,4,8
+T-020,E-00-S01,development,fe,FE · Nền phát triển: khung test E2E (Playwright) và fixture đăng nhập theo vai trò,フロントエンド実装（開発基盤：E2E テスト枠組み — Playwright と役割別ログインフィクスチャ）,3,8,Dung,,PA_SCREEN_LIST,,,5,8
+T-238,E-00-S01,development,infra,"Hạ tầng · Nền phát triển: giám sát sự kiện bảo mật (khoá tài khoản, truy cập trái phép) và cảnh báo cho ROLE-007",インフラ・環境構築（開発基盤：セキュリティイベントの監視と ROLE-007 への通知）,3,8,Cường,,NFR-012; G-12; LAB-1 T-012,,,5,8
+T-021,E-00-S01,testing,test,IT · Nền phát triển: xác nhận mọi khung test chạy được trên CI,IT 実施（開発基盤：CI 上で全テスト枠組みが動作することの確認）,1,5,Hà,,,,,3,2
+T-022,E-00-S02,development,be,"BE · Ngày nghiệp vụ dùng chung: viết lại current_business_date() — sang ngày lúc 02:00 JST, tính ngày nghỉ chợ",バックエンド実装（業務日共通基盤：current_business_date() を JST 02:00 切替と休市日で再実装）,5,12,Bình,constraint:day-lock,G-16; BR-DAY-02; DB_CLS_DB,,ngày nghiệp vụ = 業務日,6,12
+T-023,E-00-S02,development,be,BE · Ngày nghiệp vụ dùng chung: lock_business_day kiểm thứ tự khoá ngày,バックエンド実装（業務日共通基盤：lock_business_day に締め順序チェックを追加）,2,5,Bình,constraint:day-lock,G-17; BR-CLS-03; CLS_LOCK_BUSINESS_DAY_TECH,,ngày nghiệp vụ = 業務日,3,5
+T-024,E-00-S02,testing,test,"IT · Ngày nghiệp vụ dùng chung: biên 01:59/02:00, từ chối khoá khi ngày trước chưa khoá",IT 実施（業務日共通基盤：01:59／02:00 境界、前日未締めでの締め拒否）,2,5,Hà,constraint:day-lock,G-16; G-17,,ngày nghiệp vụ = 業務日,5,5
+T-025,E-00-S03,development,be,"BE · Nhật ký dùng chung: thêm lý do, loại người thực hiện, ngày nghiệp vụ vào audit_logs và truyền app.reason",バックエンド実装（ログ共通部品：audit_logs への理由・実行者区分・業務日列の追加と app.reason 受け渡し）,3,8,Cường,,G-48; BR-AUD-01,,ngày nghiệp vụ = 業務日,5,8
+T-026,E-00-S03,development,be,BE · Nhật ký dùng chung: bảng operation_logs và cách ghi thao tác bị chặn,バックエンド実装（ログ共通部品：operation_logs とブロック操作の記録方式）,5,12,Cường,,G-49; BR-AUD-04,"Cách ghi thao tác bị chặn chốt bằng ADR (PA_PROTOTYPE_GAP, mục cần xác nhận 2)",,6,12
+T-027,E-00-S03,testing,test,IT · Nhật ký dùng chung: thao tác bị chặn vẫn được ghi sau rollback,IT 実施（ログ共通部品：ロールバック後もブロック操作が記録されること）,2,4,Hà,,G-49,,,3,4
+T-028,E-00-S04,development,be,"BE · Nền dữ liệu: quy ước đặt tên, áp dụng migration và mẫu chính sách RLS",バックエンド実装（データモデル基盤：migration 命名・適用手順と RLS ポリシー雛形）,2,5,Bình,,DB_COMMON_DB; ADR-0002,,,3,5
+T-029,E-00-S04,development,be,BE · Nền dữ liệu: seed tiếng Nhật và tài khoản demo theo vai trò (gồm ROLE-006),バックエンド実装（データモデル基盤：seed の日本語化と役割別デモアカウント（ROLE-006 を含む））,2,4,Bình,,G-11; G-13,,,3,4
+T-030,E-00-S04,testing,test,"IT · Nền dữ liệu: áp toàn bộ migration lên DB trắng, test RLS từ chối",IT 実施（データモデル基盤：空 DB への全 migration 適用と RLS 拒否テスト）,1,13,Hà,,,,,8,3
+T-031,E-01-S01,basic-design,design,Thiết kế màn hình · Đăng nhập & gán vai trò: SCR-001–003,画面仕様書作成（ログイン・ロール付与：SCR-001〜003）,2,6,Dung,,PA_SCREEN_LIST; API-ACC-01,,,5,6
+T-032,E-01-S01,development,be,BE · Đăng nhập: khoá 15 phút sau 5 lần sai,バックエンド実装（ログイン・ロール付与：ログイン失敗5回で15分ロック）,3,8,Bình,,G-12; ACC_RECORD_LOGIN_RESULT_TECH,,,3,8
+T-033,E-01-S01,development,be,BE · Đăng nhập: bật MFA (TOTP) và kiểm AAL2 cho thao tác duyệt,バックエンド実装（ログイン・ロール付与：MFA（TOTP）有効化と承認操作の AAL2 チェック）,5,12,Cường,,G-12; NFR-008,,,6,12
+T-034,E-01-S01,development,fe,"FE · Đăng nhập: hiển thị khoá, nhập MFA, màn hình cài MFA",フロントエンド実装（ログイン・ロール付与：ロック表示・MFA 入力・MFA 設定画面）,3,10,Dung,,SCR-001; SCR-002,,,5,10
+T-035,E-01-S01,testing,test,IT · Đăng nhập & gán vai trò,IT 実施（ログイン・ロール付与）,2,16,Hà,,,,,10,5
+T-036,E-01-S02,basic-design,design,Thiết kế màn hình · Quản lý tài khoản & quyền: SCR-010 danh sách tài khoản,画面仕様書作成（アカウント・権限管理：SCR-010 アカウント一覧）,1,3,Dung,,PA_ACCOUNT_DETAIL_SPEC,,,1,3
+T-037,E-01-S02,development,be,"BE · Quản lý tài khoản & quyền: bảng user_permissions, cấp và thu hồi quyền duyệt",バックエンド実装（アカウント・権限管理：user_permissions と承認権限の付与・取消）,5,12,Bình,,G-14; BR-COR-02; ADR-0011,,,5,12
+T-038,E-01-S02,development,be,"BE · Quản lý tài khoản & quyền: cho phép cấp ROLE-006, trigger audit cho profiles",バックエンド実装（アカウント・権限管理：ROLE-006 の付与許可と profiles 監査トリガー）,2,4,Bình,,G-13; G-15,,,3,4
+T-039,E-01-S02,development,fe,"FE · Quản lý tài khoản & quyền: SCR-011 cấp, thu hồi quyền duyệt, chặn tự cấp",フロントエンド実装（アカウント・権限管理：SCR-011 承認権限の付与・取消と自己付与禁止）,3,8,Dung,,PA_ACCOUNT_DETAIL_SPEC,,,3,8
+T-040,E-01-S02,testing,test,IT · Quản lý tài khoản & quyền,IT 実施（アカウント・権限管理）,2,5,Hà,,,,,4,5
+T-041,E-01-S03,basic-design,design,"Thiết kế màn hình · Danh mục nền: SCR-012 lịch chợ, SCR-013 mặt hàng / loại hàng / mẫu ghi thẩm định",画面仕様書作成（基本マスタ管理：SCR-012 市場カレンダー・SCR-013 品目／荷目／記録候補）,3,8,Dung,,DB_MASTER_DB; F-046,QA-016 (người cập nhật danh mục),mặt hàng / loại hàng / mẫu ghi thẩm định = 品目/荷目/記録候補,4,8
+T-042,E-01-S03,basic-design,design,Thiết kế API · Danh mục nền,API設計（基本マスタ管理）,2,5,Bình,,DB_MASTER_DB,,,4,5
+T-043,E-01-S03,development,be,BE · Danh mục nền: bảng market_holidays và job tự sinh ngày nghiệp vụ,バックエンド実装（基本マスタ管理：market_holidays と業務日の自動生成ジョブ）,5,10,Cường,constraint:day-lock,G-19; BR-DAY-03,,ngày nghiệp vụ = 業務日,5,10
+T-044,E-01-S03,development,be,BE · Danh mục nền: ngừng dùng và cập nhật danh mục (không xoá vật lý),バックエンド実装（基本マスタ管理：マスタの利用停止と更新 RPC（物理削除なし））,3,6,Bình,,G-54,,,3,6
+T-045,E-01-S03,development,fe,FE · Danh mục nền: SCR-012 lịch chợ,フロントエンド実装（基本マスタ管理：SCR-012 市場カレンダー）,3,8,Dung,,SCR-012,,,3,8
+T-046,E-01-S03,development,fe,FE · Danh mục nền: SCR-013 mặt hàng / loại hàng / mẫu ghi thẩm định,フロントエンド実装（基本マスタ管理：SCR-013 品目・荷目・記録候補）,3,8,Dung,,SCR-013,,mặt hàng / loại hàng / mẫu ghi thẩm định = 品目/荷目/記録候補,4,8
+T-047,E-01-S03,testing,test,IT · Danh mục nền,IT 実施（基本マスタ管理）,2,5,Hà,,,,,4,5
+T-048,E-02-S01,basic-design,design,Thiết kế màn hình · Hồ sơ người tham gia: SCR-020 danh sách,画面仕様書作成（参加者情報管理：SCR-020 参加者一覧）,1,3,Dung,constraint:eligibility,PA_PARTICIPANT_PROFILE_SPEC,,,2,3
+T-049,E-02-S01,development,be,"BE · Hồ sơ người tham gia: tách participant_types thành bảng, bỏ cột basis",バックエンド実装（参加者情報管理：participant_types のテーブル化と basis 列の廃止）,2,10,Bình,constraint:eligibility,G-01; ADR-0005,,,6,5
+T-050,E-02-S01,development,be,"BE · Hồ sơ người tham gia: tái thẩm định — nộp, duyệt, từ chối (transition_participant)",バックエンド実装（参加者情報管理：再審査の申請・承認・却下（transition_participant））,5,12,Bình,constraint:eligibility,G-02; G-04; BR-ELIG-07; BR-ELIG-09; PAR_TRANSITION_PARTICIPANT_TECH,,tái thẩm định = 再審査,5,12
+T-051,E-02-S01,development,be,BE · Hồ sơ người tham gia: thu hồi quyền sửa trực tiếp trạng thái và ngày hết hạn,バックエンド実装（参加者情報管理：状態・有効期限の直接更新権限の剥奪）,2,4,Bình,constraint:eligibility,G-05,,,3,4
+T-052,E-02-S01,development,be,BE · Hồ sơ người tham gia: giải trừ tạm đình chỉ rẽ nhánh theo loại (giấy phép / chấp thuận / đăng ký),バックエンド実装（参加者情報管理：一時停止解除の種別分岐（許可／承認／登録））,5,5,Cường,constraint:eligibility,G-03; BR-ELIG-08; FIG-004; PAR_RELEASE_SUSPENSION_TECH,,tạm đình chỉ = 一時停止; giấy phép / chấp thuận / đăng ký = 許可/承認/登録,3,12
+T-053,E-02-S01,development,be,"BE · Hồ sơ người tham gia: bảng lịch sử trạng thái, chuyển dữ liệu từ audit_logs",バックエンド実装（参加者情報管理：状態履歴テーブルと監査ログからの移行）,3,8,Cường,constraint:eligibility,G-06; BR-ELIG-18,,,6,8
+T-054,E-02-S01,development,be,BE · Hồ sơ người tham gia: cảnh báo nghi trùng và ghi xác nhận,バックエンド実装（参加者情報管理：重複疑いの警告と確認記録）,3,6,Cường,,G-08; BR-ELIG-05,,,3,6
+T-055,E-02-S01,development,be,"BE · Hồ sơ người tham gia: tách liên hệ thành 3 trường, ghi nhật ký xem",バックエンド実装（参加者情報管理：連絡先3項目への分割と閲覧ログ）,2,5,Bình,,G-09; BR-ELIG-19,,,5,5
+T-056,E-02-S01,development,be,BE · Hồ sơ người tham gia: sửa nhầm loại (chỉ khi chưa được tham chiếu),バックエンド実装（参加者情報管理：種別誤りの修正（未参照時のみ））,1,3,Bình,constraint:eligibility,G-10; BR-ELIG-06,,,2,3
+T-057,E-02-S01,development,fe,FE · Hồ sơ người tham gia: SCR-021 form giải trừ theo loại và thao tác tái thẩm định,フロントエンド実装（参加者情報管理：SCR-021 種別ごとの解除フォームと再審査操作）,5,12,Dung,constraint:eligibility,PA_PARTICIPANT_PROFILE_SPEC,,tái thẩm định = 再審査,5,12
+T-058,E-02-S01,development,fe,"FE · Hồ sơ người tham gia: SCR-021 lịch sử trạng thái, hộp thoại xác nhận nghi trùng",フロントエンド実装（参加者情報管理：SCR-021 状態履歴・重複疑い確認ダイアログ）,3,8,Dung,,PA_PARTICIPANT_PROFILE_SPEC,,,3,8
+T-059,E-02-S01,development,fe,FE · Hồ sơ người tham gia: SCR-020 danh sách,フロントエンド実装（参加者情報管理：SCR-020 参加者一覧）,2,5,Dung,,SCR-020,,,3,5
+T-060,E-02-S01,testing,test,IT · Hồ sơ người tham gia: ma trận 4 loại × chuyển trạng thái,IT 実施（参加者情報管理：4種別×状態遷移のマトリクス）,3,16,Hà,constraint:eligibility,G-03; G-04,,,10,8
+T-061,E-02-S02,development,be,BE · Kiểm tư cách: ghi chuyển hết hiệu lực tự động khi mở ngày nghiệp vụ,バックエンド実装（資格チェック：業務日開始時の失効自動遷移の記録）,3,6,Cường,constraint:eligibility,G-07; BR-ELIG-11,,ngày nghiệp vụ = 業務日; hết hiệu lực = 失効,3,6
+T-062,E-02-S02,development,be,"BE · Kiểm tư cách: gọi chung từ chốt giao dịch, đăng ký lô, hoàn tất giao hàng",バックエンド実装（資格チェック：取引確定・ロット登録・引渡し完了からの共通呼び出し）,3,8,Bình,constraint:eligibility,BR-ELIG-13; BR-ELIG-14; PAR_CHECK_ELIGIBILITY_TECH,,đăng ký lô = ロット登録,5,8
+T-063,E-02-S02,testing,test,IT · Kiểm tư cách: 4 loại × trạng thái × biên ngày hết hiệu lực,IT 実施（資格チェック：4種別×状態×失効日境界）,3,8,Hà,constraint:eligibility,BR-ELIG-10,QA-015,ngày hết hiệu lực = 失効日,5,8
+T-064,E-02-S03,basic-design,design,Thiết kế màn hình · Cảnh báo sắp hết hạn: SCR-022,画面仕様書作成（失効間近アラート：SCR-022）,1,3,Dung,,F-005,,,1,3
+T-065,E-02-S03,development,be,BE · Cảnh báo sắp hết hạn: RPC lọc theo khoảng thời gian cấu hình,バックエンド実装（失効間近アラート：期間設定を参照する抽出 RPC）,2,2,Cường,,BR-ELIG-15,,,1,4
+T-066,E-02-S03,development,fe,FE · Cảnh báo sắp hết hạn: SCR-022,フロントエンド実装（失効間近アラート：SCR-022）,2,6,Dung,,SCR-022,,,3,6
+T-067,E-02-S03,testing,test,IT · Cảnh báo sắp hết hạn,IT 実施（失効間近アラート）,1,3,Hà,,,,,3,3
+T-068,E-03-S01,basic-design,design,"Thiết kế màn hình · Tiếp nhận lô: SCR-030 danh sách lô, SCR-032 chi tiết lô",画面仕様書作成（入荷受付：SCR-030 ロット一覧・SCR-032 ロット詳細）,2,6,Dung,,PA_LOT_INTAKE_SPEC,,,3,6
+T-069,E-03-S01,development,be,BE · Tiếp nhận lô: trạng thái công bố và publish_lot (kiểm lại tư cách nhà bán buôn),バックエンド実装（入荷受付：状態「公開」と publish_lot（卸売業者の資格再チェック））,5,10,Bình,constraint:eligibility,G-24; BR-LOT-04; LOT_PUBLISH_LOT_TECH,,nhà bán buôn = 卸売業者; công bố = 公開,3,10
+T-070,E-03-S01,development,be,BE · Tiếp nhận lô: cho bán tiếp ở ngày nghiệp vụ sau,バックエンド実装（入荷受付：翌業務日以降の継続販売）,2,8,Bình,,G-25; BR-LOT-05,,ngày nghiệp vụ = 業務日,5,4
+T-071,E-03-S01,development,fe,FE · Tiếp nhận lô: bắt buộc chứng từ nhận hàng và thao tác công bố,フロントエンド実装（入荷受付：受入証憑の必須表示と公開操作）,3,8,Dung,,PA_LOT_INTAKE_SPEC,,công bố = 公開,3,8
+T-072,E-03-S01,testing,test,IT · Tiếp nhận lô,IT 実施（入荷受付）,2,13,Hà,,,,,8,6
+T-073,E-03-S02,development,be,BE · Thẩm định: cho ghi kết quả sau khi khoá ngày,バックエンド実装（評価結果登録：締め後の評価記録の許可）,2,4,Cường,constraint:day-lock,G-21; BR-CLS-04; LOT_RECORD_APPRAISAL_TECH,G-21 cần xác nhận (báo cáo chính thức không cần phản ánh),,3,4
+T-074,E-03-S02,development,fe,FE · Thẩm định: SCR-033 nối danh mục mẫu ghi thẩm định,フロントエンド実装（評価結果登録：SCR-033 記録候補マスタ連携）,2,5,Dung,,PA_LOT_APPRAISAL_SPEC,,mẫu ghi thẩm định = 記録候補,3,5
+T-075,E-03-S02,testing,test,IT · Thẩm định,IT 実施（評価結果登録）,1,7,Hà,,,,,4,3
+T-076,E-03-S03,development,be,BE · Số lượng khả dụng: sổ biến động và ghi sổ ở mọi RPC đổi số lượng,バックエンド実装（ロット残数量管理：数量台帳と全数量変更 RPC の台帳記録）,5,12,Bình,,G-26; BR-LOT-02,,,10,12
+T-077,E-03-S03,development,fe,FE · Số lượng khả dụng: SCR-032 hiển thị sổ biến động,フロントエンド実装（ロット残数量管理：SCR-032 数量台帳の表示）,2,5,Dung,,SCR-032,,,2,5
+T-078,E-03-S03,testing,test,IT · Số lượng khả dụng: bất biến khả dụng = dòng sổ mới nhất,IT 実施（ロット残数量管理：残数量＝最新台帳の不変条件）,2,5,Hà,,G-26,,,5,5
+T-079,E-03-S04,basic-design,design,Thiết kế màn hình · Điều chỉnh lô: SCR-034,画面仕様書作成（ロット情報修正：SCR-034）,2,5,Dung,,F-010,,,3,5
+T-080,E-03-S04,development,be,"BE · Điều chỉnh lô: lịch sử điều chỉnh, chặn giảm dưới số đã bán",バックエンド実装（ロット情報修正：修正履歴と販売済数量の下限チェック）,3,8,Cường,,G-27; BR-LOT-03,,,5,8
+T-081,E-03-S04,development,fe,FE · Điều chỉnh lô: SCR-034,フロントエンド実装（ロット情報修正：SCR-034）,3,8,Dung,,SCR-034,,,3,8
+T-082,E-03-S04,testing,test,IT · Điều chỉnh lô,IT 実施（ロット情報修正）,1,4,Hà,,,,,4,4
+T-083,E-04-S01,basic-design,design,Thiết kế màn hình · Giao dịch thoả thuận: SCR-042 danh sách giao dịch,画面仕様書作成（相対取引：SCR-042 取引一覧）,1,3,Dung,,PA_AITAI_TRADE_SPEC,,giao dịch thoả thuận = 相対取引,3,3
+T-084,E-04-S01,development,be,BE · Giao dịch thoả thuận: mở rộng trạng thái (nháp / chờ xác nhận / từ chối / huỷ),バックエンド実装（相対取引：取引状態の拡張（下書き・確認待ち・却下・取消））,3,6,Bình,,G-29; G-35; FIG-012,,giao dịch thoả thuận = 相対取引; nháp / chờ xác nhận / từ chối / huỷ = 下書き/確認待ち/却下/取消,5,6
+T-085,E-04-S01,development,be,BE · Giao dịch thoả thuận: RPC lưu nháp và nộp,バックエンド実装（相対取引：下書き保存・提出 RPC）,5,10,Bình,constraint:eligibility,G-29; TRD_SUBMIT_TRADE_TECH,,giao dịch thoả thuận = 相対取引,5,10
+T-086,E-04-S01,development,be,"BE · Giao dịch thoả thuận: RPC chốt và từ chối (kiểm lại tư cách, số lượng khi chốt)",バックエンド実装（相対取引：確定・却下 RPC（確定時の資格・数量再チェック））,5,12,Cường,constraint:eligibility,G-29; ADR-0010; TRD_CONFIRM_TRADE_TECH; TRD_REJECT_TRADE_TECH,,giao dịch thoả thuận = 相対取引,6,12
+T-087,E-04-S01,development,be,"BE · Giao dịch thoả thuận: làm tròn thành tiền từng giao dịch, tính lại đối soát và báo cáo ngày",バックエンド実装（相対取引：取引ごとの金額切捨てと照合・日報の再計算）,3,8,Cường,,G-31; BR-TRD-05,,giao dịch thoả thuận = 相対取引,6,8
+T-088,E-04-S01,development,be,BE · Giao dịch thoả thuận: server tự gán ngày nghiệp vụ,バックエンド実装（相対取引：業務日のサーバ側付与）,2,4,Bình,constraint:day-lock,G-33; BR-DAY-05,,ngày nghiệp vụ = 業務日; giao dịch thoả thuận = 相対取引,3,4
+T-089,E-04-S01,development,fe,FE · Giao dịch thoả thuận: SCR-040 thao tác 2 bước nháp → nộp → chốt/từ chối,フロントエンド実装（相対取引：SCR-040 下書き・提出・確定・却下の2段階操作）,5,5,Dung,,PA_AITAI_TRADE_SPEC,,giao dịch thoả thuận = 相対取引,3,12
+T-090,E-04-S01,development,fe,FE · Giao dịch thoả thuận: SCR-042 danh sách giao dịch,フロントエンド実装（相対取引：SCR-042 取引一覧）,2,6,Dung,,SCR-042,,giao dịch thoả thuận = 相対取引,3,6
+T-091,E-04-S01,testing,test,IT · Giao dịch thoả thuận: gồm ca làm tròn 12.5kg × ¥1233,IT 実施（相対取引：端数ケース 12.5kg×¥1233 を含む）,3,8,Hà,,G-31,,giao dịch thoả thuận = 相対取引,8,8
+T-092,E-04-S02,basic-design,design,Thiết kế màn hình · Huỷ giao dịch: SCR-043,画面仕様書作成（取引取消：SCR-043）,1,3,Dung,,F-012,,,3,3
+T-093,E-04-S02,development,be,BE · Huỷ giao dịch: hoàn số lượng và huỷ giao hàng,バックエンド実装（取引取消：数量の戻しと引渡しの取消）,3,8,Cường,,G-30; BR-TRD-09,QA-035,,5,8
+T-094,E-04-S02,development,fe,FE · Huỷ giao dịch: SCR-043,フロントエンド実装（取引取消：SCR-043）,2,5,Dung,,SCR-043,,,3,5
+T-095,E-04-S02,testing,test,IT · Huỷ giao dịch,IT 実施（取引取消）,1,4,Hà,,,,,4,4
+T-096,E-04-S03,development,be,"BE · Kết quả đấu giá: thêm và kiểm người xác nhận, số hiệu trong chợ",バックエンド実装（せり結果登録：確認者・場内番号の追加と検証）,2,5,Bình,,G-32; BR-TRD-08,QA-020,đấu giá = せり; số hiệu trong chợ = 場内番号,3,5
+T-097,E-04-S03,development,fe,"FE · Kết quả đấu giá: SCR-041 nhập người xác nhận, số hiệu trong chợ",フロントエンド実装（せり結果登録：SCR-041 確認者・場内番号の入力）,2,5,Dung,,PA_SERI_RESULT_SPEC,,đấu giá = せり; số hiệu trong chợ = 場内番号,2,5
+T-098,E-04-S03,testing,test,IT · Kết quả đấu giá,IT 実施（せり結果登録）,1,4,Hà,,,,đấu giá = せり,4,4
+T-099,E-04-S04,basic-design,design,Thiết kế màn hình · Lịch sử đấu giá: SCR-044,画面仕様書作成（せり履歴照会：SCR-044）,1,3,Dung,,F-014,,đấu giá = せり,3,3
+T-100,E-04-S04,basic-design,design,Thiết kế API · Lịch sử đấu giá,API設計（せり履歴照会）,1,5,Cường,,F-014,,đấu giá = せり,3,2
+T-101,E-04-S04,development,be,"BE · Lịch sử đấu giá: API tra cứu lịch sử sửa (trước/sau, lý do)",バックエンド実装（せり履歴照会：修正履歴（前後・理由）の照会 API）,2,5,Cường,,F-014,,đấu giá = せり,3,5
+T-102,E-04-S04,development,fe,FE · Lịch sử đấu giá: SCR-044,フロントエンド実装（せり履歴照会：SCR-044）,2,6,Dung,,SCR-044,,đấu giá = せり,3,6
+T-103,E-04-S04,testing,test,IT · Lịch sử đấu giá,IT 実施（せり履歴照会）,1,3,Hà,,,,đấu giá = せり,3,3
+T-104,E-05-S01,development,be,BE · Đối soát ngày: trạng thái bảng đối soát tạm → đã xác nhận → chính thức,バックエンド実装（日次照合：照合表の状態（暫定→確認済み→確定））,3,6,Cường,constraint:day-lock,G-20,,tạm → đã xác nhận → chính thức = 暫定 → 確認済み → 確定,5,6
+T-105,E-05-S01,development,be,"BE · Đối soát ngày: thêm thuế, trạng thái dòng, dòng bản ghi chênh lệch vào chi tiết đối soát",バックエンド実装（日次照合：照合明細への税額・行ステータス・差額記録行の追加）,5,10,Cường,constraint:rule-version,G-47; BR-CLS-01; BR-RULE-05; CLS_BUILD_RECONCILIATION_TECH,,bản ghi chênh lệch = 差額記録,6,10
+T-106,E-05-S01,development,fe,FE · Đối soát ngày: SCR-050 thao tác xác nhận và trạng thái dòng,フロントエンド実装（日次照合：SCR-050 確認操作と行ステータス）,3,8,Dung,,PA_DAILY_RECONCILIATION_SPEC,,,3,8
+T-107,E-05-S01,testing,test,IT · Đối soát ngày,IT 実施（日次照合）,2,6,Hà,,,,,4,6
+T-108,E-05-S02,development,be,BE · Khoá ngày: tự huỷ phiếu nháp / chờ xác nhận khi khoá,バックエンド実装（業務日締め：締め時の下書き・確認待ちの自動取消）,2,8,Bình,constraint:day-lock,G-22; BR-TRD-10,,nháp / chờ xác nhận = 下書き/確認待ち,5,4
+T-109,E-05-S02,development,be,BE · Khoá ngày: yêu cầu và duyệt mở khoá ngày (người duyệt ≠ người yêu cầu),バックエンド実装（業務日締め：締め解除の申請・承認（申請者≠承認者））,5,12,Bình,constraint:day-lock,G-18; BR-CLS-05; CLS_APPROVE_BUSINESS_DAY_UNLOCK_TECH,QA-029,mở khoá ngày = 締め解除,5,12
+T-110,E-05-S02,development,be,BE · Khoá ngày: chụp bản báo cáo khi khoá,バックエンド実装（業務日締め：締め時の帳票スナップショット作成）,3,8,Cường,,G-23; ADR-0009,,,5,8
+T-111,E-05-S02,development,fe,FE · Khoá ngày: SCR-051 yêu cầu và duyệt mở khoá ngày,フロントエンド実装（業務日締め：SCR-051 締め解除の申請・承認）,3,8,Dung,,PA_BUSINESS_DAY_LOCK_SPEC,,mở khoá ngày = 締め解除,5,8
+T-112,E-05-S02,testing,test,IT · Khoá ngày,IT 実施（業務日締め）,3,6,Hà,constraint:day-lock,,,,5,6
+T-113,E-05-S03,development,be,BE · Yêu cầu điều chỉnh: bảng yêu cầu và trạng thái đính chính của giao dịch,バックエンド実装（訂正申請：訂正申請テーブルと取引の「更正」状態）,3,8,Bình,,G-34; BR-COR-01,,đính chính = 更正,5,8
+T-114,E-05-S03,development,be,"BE · Yêu cầu điều chỉnh: RPC nộp, nộp lại, rút, yêu cầu bổ sung",バックエンド実装（訂正申請：提出・再提出・取下げ・追加情報依頼 RPC）,5,12,Bình,,G-34; COR_SUBMIT_CORRECTION_REQUEST_TECH,,,5,12
+T-115,E-05-S03,development,fe,FE · Yêu cầu điều chỉnh: thay mock SCR-052,フロントエンド実装（訂正申請：SCR-052 のモック置換）,3,10,Dung,,PA_CORRECTION_REQUEST_SPEC,,,4,10
+T-116,E-05-S03,testing,test,IT · Yêu cầu điều chỉnh,IT 実施（訂正申請）,2,5,Hà,,,,,4,5
+T-117,E-05-S04,development,be,BE · Duyệt điều chỉnh: sinh bản ghi chênh lệch và view giao dịch hiệu lực (người duyệt ≠ người yêu cầu),バックエンド実装（訂正承認：承認時の差額記録と有効取引ビュー（申請者≠承認者））,5,14,Cường,,G-34; BR-COR-04; COR_APPROVE_CORRECTION_REQUEST_TECH,,bản ghi chênh lệch = 差額記録,6,14
+T-118,E-05-S04,development,be,BE · Duyệt điều chỉnh: từ chối và xem trước ảnh hưởng,バックエンド実装（訂正承認：却下と影響プレビュー）,3,8,Cường,,G-34; BR-COR-05,,,5,8
+T-119,E-05-S04,development,be,BE · Duyệt điều chỉnh: phát sự kiện tính lại khi chênh lệch rơi vào kỳ tiền thưởng đã chốt,バックエンド実装（訂正承認：確定済み奨励金期に落ちる差額の再計算イベント発行）,3,6,Cường,constraint:incentive,BR-COR-06; BR-INC-04,,,6,6
+T-120,E-05-S04,development,fe,FE · Duyệt điều chỉnh: thay mock SCR-053,フロントエンド実装（訂正承認：SCR-053 のモック置換）,3,10,Dung,,PA_CORRECTION_REVIEW_SPEC,,,5,10
+T-121,E-05-S04,testing,test,IT · Duyệt điều chỉnh,IT 実施（訂正承認）,3,8,Hà,,,,,4,8
+T-122,E-05-S05,basic-design,design,"Thiết kế màn hình · Tranh chấp: SCR-054 danh sách, SCR-055 chi tiết",画面仕様書作成（紛争・差異管理：SCR-054 一覧・SCR-055 詳細）,2,6,Dung,,F-019,,,3,6
+T-123,E-05-S05,basic-design,design,Thiết kế API · Tranh chấp,API設計（紛争・差異管理）,2,5,Cường,,F-019,,,3,5
+T-124,E-05-S05,development,be,BE · Tranh chấp: bảng tranh chấp và hạn xử lý (3 ngày chợ),バックエンド実装（紛争・差異管理：紛争テーブルと処理期限（3市場日））,5,10,Cường,,F-019,,,5,10
+T-125,E-05-S05,development,fe,FE · Tranh chấp: SCR-054 danh sách,フロントエンド実装（紛争・差異管理：SCR-054 一覧）,2,6,Dung,,SCR-054,,,3,6
+T-126,E-05-S05,development,fe,FE · Tranh chấp: SCR-055 chi tiết,フロントエンド実装（紛争・差異管理：SCR-055 詳細）,3,8,Dung,,SCR-055,,,3,8
+T-127,E-05-S05,testing,test,IT · Tranh chấp,IT 実施（紛争・差異管理）,2,5,Hà,,,,,4,5
+T-128,E-06-S01,basic-design,design,Thiết kế màn hình · Theo dõi giao hàng: SCR-060,画面仕様書作成（引渡し状況管理：SCR-060）,1,3,Dung,,PA_DELIVERY_DETAIL_SPEC,,,1,3
+T-129,E-06-S01,development,be,"BE · Theo dõi giao hàng: trạng thái ngoại lệ, huỷ và xác định tồn đọng",バックエンド実装（引渡し状況管理：「例外」「取消」状態と滞留判定）,3,6,Cường,,G-40; BR-DLV-02,QA-025,"ngoại lệ, huỷ = 例外, 取消",5,6
+T-130,E-06-S01,development,be,BE · Theo dõi giao hàng: lưu ngày nghiệp vụ lúc ghi và kiểm khoá ngày,バックエンド実装（引渡し状況管理：記録時業務日の保持と締めチェック）,3,8,Bình,constraint:day-lock,G-36; BR-DLV-06,,ngày nghiệp vụ = 業務日,5,8
+T-131,E-06-S01,development,fe,FE · Theo dõi giao hàng: SCR-060,フロントエンド実装（引渡し状況管理：SCR-060）,3,8,Dung,,SCR-060,,,3,8
+T-132,E-06-S01,testing,test,IT · Theo dõi giao hàng,IT 実施（引渡し状況管理）,2,5,Hà,,,,,4,5
+T-133,E-06-S02,development,be,"BE · Giao nhiều lần: tối đa N lần, lần cuối phải bằng đúng phần còn lại",バックエンド実装（分割引渡し：最大N回と最終回の残数一致）,3,6,Bình,,G-38; BR-DLV-03,,,3,6
+T-134,E-06-S02,development,be,"BE · Giao nhiều lần: huỷ, sửa lần giao ghi nhầm",バックエンド実装（分割引渡し：引渡し記録の取消・修正）,3,8,Bình,,G-39; BR-DLV-06,,,5,8
+T-135,E-06-S02,development,fe,"FE · Giao nhiều lần: SCR-061 hiển thị số lần, huỷ/sửa",フロントエンド実装（分割引渡し：SCR-061 回数表示と取消・修正）,3,8,Dung,,PA_DELIVERY_DETAIL_SPEC,,,3,8
+T-136,E-06-S02,testing,test,IT · Giao nhiều lần,IT 実施（分割引渡し）,2,5,Hà,,,,,4,5
+T-137,E-06-S03,development,be,"BE · Hoàn tất giao hàng: tách thao tác hoàn tất, kiểm lại tư cách, lô đã giao xong",バックエンド実装（引渡し完了確認：完了処理の分離と資格再チェック・ロット引渡し完了）,3,8,Cường,constraint:eligibility,G-37; G-41; BR-DLV-05; DLV_COMPLETE_DELIVERY_TECH,,đã giao xong = 引渡し完了,6,8
+T-138,E-06-S03,development,fe,FE · Hoàn tất giao hàng: SCR-061 thao tác xác nhận hoàn tất,フロントエンド実装（引渡し完了確認：SCR-061 完了確認操作）,1,3,Dung,,PA_DELIVERY_DETAIL_SPEC,,,3,3
+T-139,E-06-S03,testing,test,IT · Hoàn tất giao hàng,IT 実施（引渡し完了確認）,1,4,Hà,,,,,4,4
+T-140,E-06-S04,basic-design,design,Thiết kế màn hình · Ngoại lệ giao hàng: SCR-062,画面仕様書作成（引渡し例外登録：SCR-062）,1,3,Dung,,F-023,,,1,3
+T-141,E-06-S04,development,be,BE · Ngoại lệ giao hàng: bảng ngoại lệ và xử lý đóng,バックエンド実装（引渡し例外登録：例外テーブルと解消処理）,3,8,Cường,,G-40,,,4,8
+T-142,E-06-S04,development,fe,FE · Ngoại lệ giao hàng: SCR-062,フロントエンド実装（引渡し例外登録：SCR-062）,2,6,Dung,,SCR-062,,,3,6
+T-143,E-06-S04,testing,test,IT · Ngoại lệ giao hàng,IT 実施（引渡し例外登録）,1,4,Hà,,,,,4,4
+T-144,E-06-S05,basic-design,design,Thiết kế màn hình · Truy vết giao hàng ↔ quyết toán: SCR-063,画面仕様書作成（引渡し・精算トレース：SCR-063）,1,3,Dung,,F-024,,,1,3
+T-145,E-06-S05,development,be,BE · Truy vết giao hàng ↔ quyết toán: view giao dịch ↔ giao hàng,バックエンド実装（引渡し・精算トレース：取引⇔引渡しビュー）,2,4,Cường,,ADR-0013,,,3,4
+T-146,E-06-S05,development,fe,FE · Truy vết giao hàng ↔ quyết toán: SCR-063,フロントエンド実装（引渡し・精算トレース：SCR-063）,2,6,Dung,,SCR-063,,,3,6
+T-147,E-06-S05,testing,test,IT · Truy vết giao hàng ↔ quyết toán,IT 実施（引渡し・精算トレース）,1,7,Hà,,,,,4,3
+T-148,E-07-S01,development,be,"BE · Phiên bản quy định: bảng phiên bản, bậc tỷ lệ thưởng và view phiên bản hiệu lực",バックエンド実装（規程・料率バージョン管理：規程版・交付率段階テーブルと有効版ビュー）,5,10,Bình,constraint:rule-version,G-42; BR-RULE-01; ADR-0004,,tỷ lệ thưởng = 交付率,5,10
+T-149,E-07-S01,development,be,"BE · Phiên bản quy định: soạn, gửi, duyệt, trả lại, rút (người soạn ≠ người duyệt, ≤ 4 lần/năm)",バックエンド実装（規程・料率バージョン管理：作成・提出・承認・差戻し・取下げ（作成者≠承認者、年4回））,5,14,Bình,constraint:rule-version,G-42; BR-RULE-02; RUL_APPROVE_RULE_VERSION_TECH,QA-033,,5,14
+T-150,E-07-S01,development,be,"BE · Phiên bản quy định: rollback bằng phiên bản mới, chọn phiên bản theo mục đích",バックエンド実装（規程・料率バージョン管理：ロールバック（新版作成）と目的別の適用版選択）,5,12,Cường,constraint:rule-version,BR-RULE-05; RUL_APPLICABLE_RULE_VERSION_TECH,QA-023,,6,12
+T-151,E-07-S01,development,fe,FE · Phiên bản quy định: SCR-070 danh sách,フロントエンド実装（規程・料率バージョン管理：SCR-070 版一覧）,2,6,Dung,constraint:rule-version,PA_RULE_VERSION_LIST_SPEC,,,3,6
+T-152,E-07-S01,development,fe,FE · Phiên bản quy định: SCR-071 chi tiết và nhập bậc tỷ lệ thưởng,フロントエンド実装（規程・料率バージョン管理：SCR-071 版詳細と交付率段階の入力）,5,5,Dung,constraint:rule-version,PA_RULE_VERSION_DETAIL_SPEC,,tỷ lệ thưởng = 交付率,3,12
+T-153,E-07-S01,testing,test,IT · Phiên bản quy định,IT 実施（規程・料率バージョン管理）,3,8,Hà,constraint:rule-version,,,,5,8
+T-154,E-07-S04,basic-design,design,Thiết kế màn hình · Ghi nhận thanh toán: SCR-072,画面仕様書作成（入金登録：SCR-072）,2,5,Dung,constraint:incentive,F-045,QA-013,,2,5
+T-155,E-07-S04,basic-design,design,Thiết kế API · Ghi nhận thanh toán,API設計（入金登録）,2,4,Cường,constraint:incentive,F-045,,,3,4
+T-156,E-07-S04,development,be,"BE · Ghi nhận thanh toán: ghi, sửa, huỷ thanh toán (bắt buộc lý do)",バックエンド実装（入金登録：入金記録の登録・修正・取消（理由必須））,3,8,Cường,constraint:incentive,G-43; BR-INC-05,,,5,8
+T-157,E-07-S04,development,be,BE · Ghi nhận thanh toán: phát sự kiện tính lại tiền thưởng khi thanh toán đổi,バックエンド実装（入金登録：入金変更時の奨励金再計算イベント発行）,2,5,Cường,constraint:incentive,G-43; BR-INC-04,,,4,5
+T-158,E-07-S04,development,fe,FE · Ghi nhận thanh toán: SCR-072,フロントエンド実装（入金登録：SCR-072）,3,8,Dung,constraint:incentive,SCR-072,,,3,8
+T-159,E-07-S04,testing,test,IT · Ghi nhận thanh toán,IT 実施（入金登録）,2,5,Hà,constraint:incentive,,,,5,5
+T-160,E-07-S02,basic-design,design,Đặc tả xử lý · Xét trả đủ đúng hạn: tổng hợp số tiền phải trả và xét theo hạn thanh toán,処理仕様書作成（完納判定：支払義務額の集計と支払期日による判定）,3,8,Bình,constraint:incentive,BR-INC-01; FR-INC-01; F-026,"QA-032 (kỳ tính, công thức)",xét trả đủ đúng hạn = 完納判定; số tiền phải trả = 支払義務額; hạn thanh toán = 支払期日,4,8
+T-161,E-07-S02,basic-design,design,Thiết kế DB · Tiền thưởng trả đủ đúng hạn: bảng kỳ và bảng kết quả,データベース設計（完納奨励金：対象期・計算結果テーブル）,2,5,Bình,constraint:incentive,G-44; F-026,,tiền thưởng trả đủ đúng hạn = 完納奨励金,3,5
+T-162,E-07-S02,development,be,BE · Xét trả đủ đúng hạn: tổng số tiền phải trả của kỳ (tháng dương lịch) — tổng gồm thuế trên bảng đối soát đã khoá,バックエンド実装（完納判定：対象期（暦月）の支払義務額の集計 — 締め済み照合表の税込合計）,5,10,Bình,constraint:incentive,BR-INC-01 ①,QA-032,xét trả đủ đúng hạn = 完納判定; số tiền phải trả = 支払義務額,3,10
+T-163,E-07-S02,development,be,"BE · Xét trả đủ đúng hạn: xét đạt theo tiền trả trong hạn — trễ một phần = 0, không ân hạn, ngày nghỉ không lùi",バックエンド実装（完納判定：期日内入金による達成判定 — 一部遅延は0、猶予なし、休日繰延なし）,5,10,Cường,constraint:incentive,BR-INC-01 ②,QA-032,xét trả đủ đúng hạn = 完納判定,4,10
+T-164,E-07-S02,testing,test,"IT · Xét trả đủ đúng hạn: biên trả đúng ngày hạn, trả hôm sau, trễ một phần",IT 実施（完納判定：期日当日・翌日入金、一部遅延の境界）,2,5,Hà,constraint:incentive,BR-INC-01 ②,,xét trả đủ đúng hạn = 完納判定,3,5
+T-165,E-07-S05,basic-design,design,"Đặc tả xử lý · Tính tiền thưởng: số tiền đủ điều kiện, tỷ lệ thưởng, làm tròn",処理仕様書作成（奨励金額計算：適格金額・交付率・端数処理）,3,6,Cường,constraint:incentive,BR-INC-01 ③〜⑤,QA-032,số tiền đủ điều kiện = 適格金額; tỷ lệ thưởng = 交付率,3,6
+T-166,E-07-S05,development,be,BE · Tính tiền thưởng: tổng số tiền đủ điều kiện (chưa thuế),バックエンド実装（奨励金額計算：適格金額（税抜）の集計）,3,6,Bình,constraint:incentive,BR-INC-01 ③,,số tiền đủ điều kiện = 適格金額,3,6
+T-167,E-07-S05,development,be,"BE · Tính tiền thưởng: tra bậc tỷ lệ thưởng — đúng ngưỡng lấy bậc đó, dưới bậc thấp nhất = 0%, không luỹ tiến",バックエンド実装（奨励金額計算：交付率の段階判定 — 下限ちょうどはその段、最低段未満は0%、累進なし）,3,6,Bình,constraint:incentive,BR-INC-01 ④,,tỷ lệ thưởng = 交付率,2,6
+T-168,E-07-S05,development,be,"BE · Tính tiền thưởng: số tiền đủ điều kiện × tỷ lệ thưởng × 110/100, làm tròn xuống tới yên (một lần ở cuối)",バックエンド実装（奨励金額計算：適格金額×交付率×110/100 の円未満切捨て（最後に1回））,2,5,Cường,constraint:incentive,BR-INC-01 ⑤,,số tiền đủ điều kiện = 適格金額; tỷ lệ thưởng = 交付率,2,5
+T-169,E-07-S05,testing,test,IT · Tính tiền thưởng: đối chiếu DS-INC-EDGE-01/03 với bảng tính tay,IT 実施（奨励金額計算：DS-INC-EDGE-01／03 と手計算表の突合）,3,8,Hà,constraint:incentive,DS-INC-EDGE-01; DS-INC-EDGE-03,,,3,8
+T-170,E-07-S06,basic-design,design,"Thiết kế màn hình · Chốt kỳ: SCR-073 tính và chốt, SCR-074 kết quả",画面仕様書作成（対象期の確定：SCR-073 計算・確定、SCR-074 結果）,3,8,Dung,constraint:incentive,F-026; F-036,,,3,8
+T-171,E-07-S06,basic-design,design,"Thiết kế API · Chốt kỳ: chạy tính, chốt, tra kết quả",API設計（対象期の確定：計算実行・確定・結果照会）,2,5,Cường,constraint:incentive,F-026,,,3,5
+T-172,E-07-S06,development,be,"BE · Chốt kỳ: chọn phiên bản cho kỳ — ngày hiệu lực lớn nhất ≤ ngày đầu kỳ, mỗi kỳ một phiên bản",バックエンド実装（対象期の確定：対象期の適用版選択 — 期初日以前の最大発効日、1期1版）,3,6,Cường,constraint:rule-version,BR-RULE-05 (a),QA-023,ngày hiệu lực = 発効日,3,6
+T-173,E-07-S06,development,be,BE · Chốt kỳ: ghép các bước tính và chốt kỳ (khoá sau khi chốt),バックエンド実装（対象期の確定：計算処理の結合と期の確定（確定後ロック））,5,10,Bình,constraint:incentive,G-44; BR-INC-02,,,6,10
+T-174,E-07-S06,development,fe,FE · Chốt kỳ: SCR-073 tính và chốt (thay mock),フロントエンド実装（対象期の確定：SCR-073 計算・確定（モック置換））,3,8,Dung,constraint:incentive,SCR-073,,,3,8
+T-175,E-07-S06,development,fe,"FE · Chốt kỳ: SCR-074 kết quả, hiển thị phiên bản và ngày hiệu lực",フロントエンド実装（対象期の確定：SCR-074 結果と適用版・発効日の表示）,2,6,Dung,constraint:incentive,SCR-074,,ngày hiệu lực = 発効日,3,6
+T-176,E-07-S06,testing,test,IT · Chốt kỳ,IT 実施（対象期の確定）,2,5,Hà,constraint:incentive,,,,5,5
+T-177,E-07-S03,basic-design,design,Đặc tả xử lý · Chênh lệch tiền thưởng: ghi chênh lệch và xử lý sự kiện tính lại,処理仕様書作成（奨励金差分：差分計上と再計算イベント処理）,3,6,Cường,constraint:incentive,BR-INC-04; FR-INC-03; F-027,,,4,6
+T-178,E-07-S03,development,be,BE · Chênh lệch tiền thưởng: ghi vào kỳ sớm nhất chưa chốt (dùng phiên bản của kỳ gốc),バックエンド実装（奨励金差分：最も早い未確定期への計上（元期の版を使用））,5,12,Cường,constraint:incentive,G-45; BR-INC-04,,,6,12
+T-179,E-07-S03,development,be,"BE · Chênh lệch tiền thưởng: nhận sự kiện từ duyệt điều chỉnh, sửa thanh toán; cảnh báo vận hành",バックエンド実装（奨励金差分：訂正承認・入金修正からのイベント連携と運用アラート）,3,6,Bình,constraint:incentive,BR-COR-06; ADR-0012,,,6,6
+T-180,E-07-S03,development,fe,FE · Chênh lệch tiền thưởng: SCR-074 hiển thị dòng chênh lệch,フロントエンド実装（奨励金差分：SCR-074 差分行の表示）,1,3,Dung,constraint:incentive,SCR-074,,,1,3
+T-181,E-07-S03,testing,test,IT · Chênh lệch tiền thưởng: DS-INC-EDGE-02 chênh lệch sau khi khoá,IT 実施（奨励金差分：DS-INC-EDGE-02 締め後差額）,3,6,Hà,constraint:incentive,DS-INC-EDGE-02,,,2,6
+T-182,E-08-S01,basic-design,design,"Thiết kế màn hình · Gửi thông báo: SCR-004 danh sách thông báo, SCR-081 cảnh báo vận hành",画面仕様書作成（通知送信：SCR-004 通知一覧・SCR-081 運用アラート）,2,6,Dung,,F-028,,,3,6
+T-183,E-08-S01,basic-design,design,Thiết kế API · Gửi thông báo,API設計（通知送信）,2,4,Cường,,F-028,,,3,4
+T-184,E-08-S01,basic-design,design,"Thiết kế DB · Gửi thông báo: thông báo, lần gửi, hàng đợi cảnh báo vận hành",データベース設計（通知送信：通知・配信・運用アラートキュー）,2,4,Cường,,F-028; BR-NOTIFY-01,,,3,4
+T-185,E-08-S01,development,be,BE · Gửi thông báo: hàm phát thông báo dùng chung và ghi lần gửi,バックエンド実装（通知送信：通知の発行共通関数と配信記録）,3,8,Bình,,G-52,,,3,8
+T-186,E-08-S01,development,infra,"Tích hợp · Gửi thông báo: worker gửi email (thử lại 3 lần, Critical trong 5 phút, lỗi → cảnh báo vận hành)",外部連携実装（通知送信：メール送信ワーカー（再試行3回、Critical 5分以内、失敗時は運用アラート））,5,12,Cường,,G-52; BR-NOTIFY-01; NFR-006,,,6,12
+T-187,E-08-S01,development,fe,FE · Gửi thông báo: badge SCR-003 và SCR-004 danh sách,フロントエンド実装（通知送信：SCR-003 バッジと SCR-004 通知一覧）,3,8,Dung,,SCR-004,,,3,8
+T-188,E-08-S01,development,fe,FE · Gửi thông báo: SCR-081 cảnh báo vận hành,フロントエンド実装（通知送信：SCR-081 運用アラート）,2,5,Dung,,SCR-081,,,3,5
+T-189,E-08-S01,testing,test,IT · Gửi thông báo,IT 実施（通知送信）,2,6,Hà,,,,,5,6
+T-190,E-08-S02,basic-design,design,Thiết kế màn hình · Cấu hình thông báo: SCR-080,画面仕様書作成（通知設定：SCR-080）,1,3,Dung,,F-029,,,1,3
+T-191,E-08-S02,development,be,"BE · Cấu hình thông báo: quản lý phiên bản cấu hình, không tắt được loại Critical",バックエンド実装（通知設定：設定の版管理と Critical の無効化禁止）,3,6,Cường,,F-029,,,3,6
+T-192,E-08-S02,development,fe,FE · Cấu hình thông báo: SCR-080,フロントエンド実装（通知設定：SCR-080）,3,8,Dung,,SCR-080,,,3,8
+T-193,E-08-S02,testing,test,IT · Cấu hình thông báo,IT 実施（通知設定）,1,3,Hà,,,,,3,3
+T-194,E-09-S01,basic-design,design,Thiết kế màn hình · Báo cáo ngày: SCR-090 (RPT-01–09),画面仕様書作成（日次帳票：SCR-090 RPT-01〜09）,2,6,Dung,,F-030,,,5,6
+T-195,E-09-S01,development,be,BE · Báo cáo ngày: batch sau khoá và ghi lần chạy job,バックエンド実装（日次帳票：締め後バッチとジョブ実行記録）,3,8,Cường,,ADR-0012; CLS_RUN_POST_LOCK_BATCH_TECH,,,5,8
+T-196,E-09-S01,development,be,BE · Báo cáo ngày: ngày đã khoá thì trả bản chụp,バックエンド実装（日次帳票：締め済み日はスナップショットを返す）,3,6,Cường,constraint:day-lock,G-23; ADR-0009,,,5,6
+T-197,E-09-S01,development,be,BE · Báo cáo ngày: xuất CSV RPT-01–09,バックエンド実装（日次帳票：RPT-01〜09 の CSV 出力）,3,8,Bình,,F-030,,,4,8
+T-198,E-09-S01,development,fe,FE · Báo cáo ngày: SCR-090,フロントエンド実装（日次帳票：SCR-090）,3,8,Dung,,SCR-090,,,3,8
+T-199,E-09-S01,testing,test,IT · Báo cáo ngày: batch xong trước 11:00 JST,IT 実施（日次帳票：11:00 JST までのバッチ完了）,2,5,Hà,,NFR-006,,,5,5
+T-200,E-09-S02,basic-design,design,Thiết kế màn hình · Báo cáo tháng: SCR-091,画面仕様書作成（月次帳票：SCR-091）,2,5,Dung,,F-031,,,3,5
+T-201,E-09-S02,basic-design,design,Thiết kế API · Báo cáo tháng,API設計（月次帳票）,1,3,Bình,,F-031,,,3,3
+T-202,E-09-S02,development,be,BE · Báo cáo tháng: tổng hợp RPT-10–12,バックエンド実装（月次帳票：RPT-10〜12 の集計）,5,12,Bình,constraint:rule-version,F-031,,,5,12
+T-203,E-09-S02,development,fe,FE · Báo cáo tháng: SCR-091,フロントエンド実装（月次帳票：SCR-091）,3,8,Dung,,SCR-091,,,3,8
+T-204,E-09-S02,testing,test,IT · Báo cáo tháng,IT 実施（月次帳票）,2,5,Hà,,,,,4,5
+T-205,E-09-S03,development,be,BE · Xuất CSV báo cáo: RPT-10–12 (gồm RPT-12 theo thay đổi),バックエンド実装（帳票 CSV 出力：RPT-10〜12（RPT-12 変更別を含む））,2,5,Bình,,F-032,,,4,5
+T-206,E-09-S03,development,fe,FE · Xuất CSV báo cáo: thao tác xuất ở SCR-091,フロントエンド実装（帳票 CSV 出力：SCR-091 の出力操作）,1,2,Dung,,SCR-091,,,1,2
+T-207,E-09-S03,testing,test,IT · Xuất CSV báo cáo,IT 実施（帳票 CSV 出力）,1,3,Hà,,,,,3,3
+T-208,E-09-S04,basic-design,design,Thiết kế màn hình · Xuất dữ liệu kế toán: SCR-092,画面仕様書作成（会計向け照合データ出力：SCR-092）,1,3,Dung,,F-033,,,3,3
+T-209,E-09-S04,basic-design,design,Thiết kế API · Xuất dữ liệu kế toán: IF-ACC-01,API設計（会計向け照合データ出力：IF-ACC-01）,2,5,Cường,,F-033; IF-ACC-01,QA-014 (phương thức truyền),,3,5
+T-210,E-09-S04,development,be,"BE · Xuất dữ liệu kế toán: batch xuất, dòng chi tiết, cấp batch code (ban đầu, bổ sung)",バックエンド実装（会計向け照合データ出力：出力バッチ・明細とバッチコード採番（初回・追加））,5,12,Cường,,G-46; QA-027,QA-014,,5,12
+T-211,E-09-S04,development,be,"BE · Xuất dữ liệu kế toán: thuế suất theo phiên bản tại ngày nghiệp vụ, lưu tệp, ghi nhật ký tải",バックエンド実装（会計向け照合データ出力：業務日時点の税率適用とファイル保存・ダウンロード記録）,3,8,Bình,constraint:rule-version,G-46; BR-RULE-05 (b),,ngày nghiệp vụ = 業務日,5,8
+T-212,E-09-S04,development,fe,FE · Xuất dữ liệu kế toán: SCR-092,フロントエンド実装（会計向け照合データ出力：SCR-092）,2,6,Dung,,SCR-092,,,3,6
+T-213,E-09-S04,testing,test,IT · Xuất dữ liệu kế toán,IT 実施（会計向け照合データ出力）,2,6,Hà,,,,,5,6
+T-214,E-10-S01,basic-design,design,Thiết kế màn hình · Nhật ký kiểm toán: SCR-101 chi tiết nhật ký,画面仕様書作成（業務監査ログ記録：SCR-101 監査ログ詳細）,1,3,Dung,,F-034,,,3,3
+T-215,E-10-S01,development,be,"BE · Nhật ký kiểm toán: gắn trigger cho mọi bảng nghiệp vụ, bắt buộc lý do",バックエンド実装（業務監査ログ記録：全業務テーブルへのトリガー適用と理由の必須化）,2,16,Cường,,G-48; BR-AUD-01,,,10,5
+T-216,E-10-S01,testing,test,IT · Nhật ký kiểm toán,IT 実施（業務監査ログ記録）,1,8,Hà,,,,,5,3
+T-217,E-10-S02,basic-design,design,Thiết kế màn hình · Tra cứu nhật ký: SCR-100,画面仕様書作成（監査ログ照会：SCR-100）,1,3,Dung,,F-035,,,3,3
+T-218,E-10-S02,basic-design,design,Thiết kế API · Tra cứu nhật ký,API設計（監査ログ照会）,1,3,Cường,,F-035,,,3,3
+T-219,E-10-S02,development,be,"BE · Tra cứu nhật ký: API tra cứu, che thông tin cá nhân, ghi nhật ký xuất CSV",バックエンド実装（監査ログ照会：照会 API・個人情報マスキング・CSV 出力ログ）,3,8,Cường,,G-50; QA-042,,,5,8
+T-220,E-10-S02,development,fe,"FE · Tra cứu nhật ký: SCR-100 tra cứu, SCR-101 chi tiết",フロントエンド実装（監査ログ照会：SCR-100 照会と SCR-101 詳細）,3,8,Dung,,SCR-100; SCR-101,,,4,8
+T-221,E-10-S02,testing,test,IT · Tra cứu nhật ký,IT 実施（監査ログ照会）,2,4,Hà,,,,,4,4
+T-222,E-10-S03,basic-design,design,Thiết kế màn hình · Hiển thị phiên bản quy định đã áp dụng: SCR-102,画面仕様書作成（適用規程バージョン表示：SCR-102）,1,5,Dung,constraint:rule-version,F-036,,,3,2
+T-223,E-10-S03,development,be,"BE · Hiển thị phiên bản đã áp dụng: gắn phiên bản và ngày hiệu lực vào bản ghi tiền thưởng, quyết toán",バックエンド実装（適用規程バージョン表示：奨励金・精算レコードへの適用版と発効日の付与）,2,8,Bình,constraint:rule-version,F-036,,ngày hiệu lực = 発効日,5,4
+T-224,E-10-S03,development,fe,FE · Hiển thị phiên bản đã áp dụng: SCR-102,フロントエンド実装（適用規程バージョン表示：SCR-102）,1,3,Dung,constraint:rule-version,SCR-102,,,3,3
+T-225,E-10-S03,testing,test,IT · Hiển thị phiên bản đã áp dụng,IT 実施（適用規程バージョン表示）,1,5,Hà,,,,,3,2
+T-226,E-10-S04,basic-design,design,Thiết kế màn hình · Tệp bằng chứng: SCR-103,画面仕様書作成（添付ファイル・証跡管理：SCR-103）,1,3,Dung,,F-037,,,3,3
+T-227,E-10-S04,basic-design,design,Thiết kế API · Tệp bằng chứng,API設計（添付ファイル・証跡管理）,2,4,Cường,,F-037,,,3,4
+T-228,E-10-S04,basic-design,design,Thiết kế DB · Tệp bằng chứng,データベース設計（添付ファイル・証跡管理）,1,3,Cường,,G-51,,,3,3
+T-229,E-10-S04,development,be,"BE · Tệp bằng chứng: lưu trữ, phân quyền, tải lên (băm, quét mã độc)",バックエンド実装（添付ファイル・証跡管理：ストレージ・アクセス制御とアップロード（ハッシュ・ウイルス検査））,5,12,Bình,,G-51; G-28,,,10,12
+T-230,E-10-S04,development,be,BE · Tệp bằng chứng: vô hiệu hoá và job chuyển lưu trữ lạnh,バックエンド実装（添付ファイル・証跡管理：無効化とコールドストレージ移行ジョブ）,3,8,Cường,,G-51; DR-IMAGE-01,,,6,8
+T-231,E-10-S04,development,fe,FE · Tệp bằng chứng: thành phần đính kèm dùng chung (gắn vào SCR-031/052/061),フロントエンド実装（添付ファイル・証跡管理：共通添付部品（SCR-031／052／061 に組み込み））,3,10,Dung,,SCR-031; SCR-052; SCR-061,,,5,10
+T-232,E-10-S04,development,fe,FE · Tệp bằng chứng: SCR-103,フロントエンド実装（添付ファイル・証跡管理：SCR-103）,2,5,Dung,,SCR-103,,,3,5
+T-233,E-10-S04,testing,test,IT · Tệp bằng chứng,IT 実施（添付ファイル・証跡管理）,2,6,Hà,,,,,5,6
+T-234,E-11-S01,basic-design,design,Thiết kế màn hình · Ghi tạm khi mất mạng: SCR-110/111,画面仕様書作成（通信断時の一時記録：SCR-110／111）,2,6,Dung,,ADR-0008; F-038,QA-005,,3,6
+T-235,E-11-S01,basic-design,design,Đặc tả xử lý · Ghi tạm khi mất mạng: đồng bộ số tạm idempotent và xử lý xung đột,処理仕様書作成（通信断時の一時記録：仮番号の冪等同期と競合解決）,3,8,Bình,,ADR-0008; G-53,QA-005,,4,8
+T-236,E-11-S02,basic-design,design,Đặc tả xử lý · Nhập dữ liệu chuyển đổi: mapping và quy tắc làm sạch,処理仕様書作成（移行データ取込：mapping とクレンジング規則）,3,8,Bình,,F-039; MIG-01〜04,QA-021,,5,8
+T-237,E-11-S02,development,be,BE · Nhập dữ liệu chuyển đổi: công cụ nhập và phát hiện trùng khoá nghiệp vụ,バックエンド実装（移行データ取込：取込ツールと業務キー重複検出）,5,12,Bình,,F-039,QA-021,,6,12

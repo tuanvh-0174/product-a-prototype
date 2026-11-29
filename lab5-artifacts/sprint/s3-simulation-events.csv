@@ -1,0 +1,86 @@
+day,tid,status,actual_hours_cum,note
+0,T-017,Todo,0,Sprint planning S3 — cam kết 27 task / 66 SP
+0,T-018,Todo,0,
+0,T-019,Todo,0,
+0,T-020,Todo,0,
+0,T-021,Todo,0,
+0,T-022,Todo,0,
+0,T-023,Todo,0,
+0,T-024,Todo,0,
+0,T-025,Todo,0,
+0,T-026,Todo,0,
+0,T-027,Todo,0,
+0,T-028,Todo,0,
+0,T-029,Todo,0,
+0,T-030,Todo,0,
+0,T-031,Todo,0,
+0,T-036,Todo,0,
+0,T-041,Todo,0,
+0,T-042,Todo,0,
+0,T-048,Todo,0,
+0,T-064,Todo,0,
+0,T-154,Todo,0,
+0,T-160,Todo,0,
+0,T-161,Todo,0,
+0,T-165,Todo,0,
+0,T-170,Todo,0,
+0,T-177,Todo,0,
+0,T-238,Todo,0,
+1,T-028,In progress,4,
+1,T-028,Done,4,Quy ước migration và mẫu RLS đã duyệt
+1,T-017,In progress,5,
+1,T-019,In progress,3,
+1,T-020,In progress,4,
+2,T-017,Done,9,DEV/STG chạy được; vượt 1h do cấu hình secret Vercel
+2,T-019,In review,7,
+2,T-020,In progress,7,
+2,T-018,In progress,3,
+3,T-019,Done,7,
+3,T-020,Done,10,Vượt 2h: fixture đăng nhập theo 8 vai trò phức tạp hơn dự kiến
+3,T-018,In progress,8,Kiểm migration trên DB trắng lỗi do thứ tự seed
+3,T-022,In progress,4,
+3,T-160,In progress,2,
+3,T-025,In progress,3,
+4,T-018,Done,10,Sửa thứ tự seed; CI xanh. Vượt 2h
+4,T-160,Blocked,3,"Chặn: QA-032 chưa có trả lời — (1) độ dài kỳ tính thưởng, (6) cách xử lý chênh lệch âm; khách chưa gửi incentive-rate-table.csv và dữ liệu kiểm thử DS-INC-EDGE-01. Đã gửi lại câu hỏi ngày 10/12"
+4,T-021,In progress,1,
+4,T-022,In progress,9,
+4,T-025,In review,7,
+4,T-031,In progress,4,
+5,T-021,Done,2,
+5,T-025,Done,7,
+5,T-022,In progress,13,Biên 02:00 JST × ngày nghỉ chợ nhiều ca hơn dự kiến
+5,T-026,In progress,3,
+5,T-031,In review,6,
+5,T-042,In progress,3,
+6,T-031,In progress,7,Review trả lại: thiếu trạng thái lỗi MFA và màn hình khoá tài khoản
+6,T-031,Done,8,
+6,T-042,Done,5,
+6,T-026,Blocked,4,Chặn: chưa chốt ADR cách ghi thao tác bị chặn (trả mã lỗi hay gọi RPC ghi log riêng — PA_PROTOTYPE_GAP mục cần xác nhận 2)
+6,T-238,In progress,4,
+6,T-036,In progress,2,
+7,T-036,Done,3,
+7,T-238,Done,8,
+7,T-022,In review,17,
+7,T-041,In progress,4,
+7,T-165,In progress,2,
+7,T-165,Blocked,3,"Chặn: chưa có incentive-rate-table.csv (các bậc và tỷ lệ thưởng) và dữ liệu kiểm thử DS-INC-EDGE-01 (QA-032) — không viết được ca biên. Cách áp tỷ lệ (một mức cho toàn bộ, không luỹ tiến) RFP đã nêu rõ ở BR-INC-01 ④"
+8,T-022,In progress,18,Review trả lại: thiếu ca ngày nghỉ chợ rơi đúng lúc chuyển ngày 02:00
+8,T-022,Done,19,Vượt 7h so với ước lượng 12h
+8,T-026,In progress,5,ADR-0014 chốt: RPC trả mã lỗi sau khi ghi log (không raise) — gỡ chặn
+8,T-041,In progress,7,
+8,T-023,In progress,3,
+9,T-023,Done,5,
+9,T-160,In progress,5,"Khách trả lời một phần QA-032: kỳ = tháng dương lịch (chốt); bảng tỷ lệ, dữ liệu kiểm thử và cách xử lý chênh lệch âm hẹn gửi 21/12"
+9,T-041,In review,9,
+9,T-024,In progress,3,
+9,T-029,In progress,2,
+9,T-026,In progress,7,
+10,T-041,Done,9,
+10,T-048,In progress,2,
+10,T-048,Done,3,
+10,T-024,Done,6,
+10,T-064,In progress,2,
+10,T-029,In review,3,
+10,T-160,In progress,6,
+10,T-026,In progress,8,
