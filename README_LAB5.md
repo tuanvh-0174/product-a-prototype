@@ -34,9 +34,11 @@
 | `estimate.md` | SWP (issue mẫu skill chọn, người chốt), cách quy ra giờ, tổng theo epic, so với LAB-1 |
 | `progress-report.md` | Báo cáo Iteration S3: trạng thái, burndown, rủi ro trễ, quyết định release |
 | `AI-report.md` | Skill / prompt đã dùng, cách review output AI, điểm đặc biệt |
+| `sprint-s3-progress-report-ja.md` | Báo cáo sprint S3 gửi khách (tiếng Nhật), bản PM đã duyệt — **bản lưu lịch sử** trước khi chấm SWP (Story Point, ghi "mang sang S4"); số chính thức ở `progress-report.md` |
+| `sprint-s3-progress-report-vi.md` | Báo cáo sprint S3 nội bộ (tiếng Việt) — **bản lưu lịch sử** trước khi chấm SWP, như trên |
 | `swp-report/` | Báo cáo HTML của `tkm:sun-estimate` (tự chứa, mở offline) |
 | `lab5-artifacts/backlog/` | Nguồn dữ liệu backlog: `task-breakdown-draft.csv` (222 task: WBS, căn cứ LAB-4, SWP, giờ, giờ ban đầu), tên story, AC của 3 story chi tiết, ánh xạ task ↔ issue, ánh xạ task LAB-1 → LAB-5, quy tắc giờ |
-| `lab5-artifacts/sprint/` | Nhật ký sprint S3 giả lập, trạng thái cuối, số liệu sinh tự động, burndown SVG |
+| `lab5-artifacts/sprint/` | Nhật ký sprint S3 giả lập, trạng thái cuối, số liệu sinh tự động, burndown SVG (theo SWP; bản theo SP cũ `s3-burndown-sp-before-swp.svg` cho 2 báo cáo lưu lịch sử) |
 | `lab5-artifacts/scripts/` | Script tạo issue / sub-issue / Project, ghi SWP, quy giờ, giả lập sprint, xuất HTML (chạy từ repo làm bài gốc, đường dẫn `lab5/...`) |
 | `lab5-artifacts/reports/` | Bản nháp báo cáo do AI soạn và biên bản người đối chiếu (bằng chứng P2-11; số liệu theo Story Point, trước khi chấm SWP) |
 | `lab5-artifacts/ai-log.md` | Nhật ký dùng AI theo từng bước |
