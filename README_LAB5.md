@@ -11,7 +11,7 @@
 - **Backlog break từ bản LAB-4 nộp ngày 16/11/2026** (bộ spec `lab4/specs`: 12 screen spec, API / DB design, 22 đặc tả xử lý, ADR-0001…0013, `PA_PROTOTYPE_GAP`, ma trận truy vết).
 - **PREMISE.md có thay đổi** so với LAB-4: 6 thay đổi spec (P-01…P-06), 7 giả định bổ sung (A-01…A-07), 4 hướng đã chốt (H-01…H-04).
 - **12 epic** → 46 story → 222 task (sub-issue), tổng **889 SWP** đã review / **1.508 giờ**.
-- **Sprint giả lập đã chạy: Iteration S3** (07/12 – 18/12/2026): cam kết 107 SWP, xong 67 SWP, quyết định release STG **No-go**.
+- **Sprint giả lập đã chạy: Iteration S3** (07/12 – 18/12/2026): cam kết 107 SWP, xong 67 SWP, quyết định release STG **No-go**. Số chính thức ở `progress-report.md`; kèm 2 báo cáo viết trước khi chấm SWP (bản gửi khách tiếng Nhật, bản nội bộ tiếng Việt) giữ làm bằng chứng.
 - Product B (giới hạn giờ lái xe tải 2024): không áp dụng.
 
 ## Link
@@ -21,6 +21,9 @@
 | Repo | https://github.com/tuanvh-0174/product-a-prototype |
 | GitHub Project | https://github.com/users/tuanvh-0174/projects/5 — view *Backlog*, *Board Sprint*, *Ràng buộc đặc thù*; lọc sprint bằng `sprint:S3` |
 | Báo cáo HTML của skill chấm SWP | [`swp-report/sun-estimate-github-project5-20261129.html`](swp-report/sun-estimate-github-project5-20261129.html) |
+| Báo cáo tiến độ S3 (chính thức, theo SWP) | [`progress-report.md`](progress-report.md) |
+| Báo cáo S3 gửi khách — tiếng Nhật (bản lưu lịch sử, trước khi chấm SWP) | [`sprint-s3-progress-report-ja.md`](sprint-s3-progress-report-ja.md) |
+| Báo cáo S3 nội bộ — tiếng Việt (bản lưu lịch sử, trước khi chấm SWP) | [`sprint-s3-progress-report-vi.md`](sprint-s3-progress-report-vi.md) |
 | Kiểm tra truy cập | <!-- ACCESS-CHECK --> |
 
 ## Cấu trúc repo
